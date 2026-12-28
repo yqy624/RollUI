@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined">
+<style>
+body{color:#22334a;background:#f3f5fa}main{margin:48px auto}
+#intro,#login{position:relative;padding:28px}#login{background:white;border-radius:16px}
+#badge{position:absolute;right:10px;top:10px}
+label{display:block;margin:14px 0} input,button{padding:10px;border-radius:8px}
+input{border:1px solid #cdd4e6;width:100%;min-width:0}button{background:#193660;color:white}
+.captcha button{white-space:nowrap} .feature{padding:10px}h1{font-size:32px}
+</style></head><body>
+<main class="max-w-6xl grid grid-cols-1 md:grid-cols-2 gap-4 items-center px-4">
+<section id="intro"><span id="badge" class="material-icons">custom_not_found</span>
+<h1><span class="material-symbols-outlined">auto_fix_high</span> 创意空间</h1>
+<div class="features"><div class="feature"><span class="material-symbols-rounded">palette</span> 配色工具</div>
+<div class="feature"><span class="material-icons">hub</span> 连接团队</div>
+<div class="feature"><span class="material-symbols-outlined">eco</span> 轻量设计</div></div></section>
+<section id="login" class="card"><h2>登录工作台</h2><form>
+<label><span class="material-icons">person</span> 账号<input type="email"></label>
+<label><span class="material-symbols-rounded">lock</span> 密码<input type="password"></label>
+<div class="captcha flex gap-4"><input placeholder="验证码"><button>发送</button></div>
+<button class="w-full mt-4">登录 <span class="material-symbols-outlined">arrow_forward</span></button>
+</form></section></main></body></html>

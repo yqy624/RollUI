@@ -1,0 +1,22 @@
+{
+  "name": "rollui",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs",
+    "test:real": "npm run build && node tests/real-login.cjs",
+    "test": "npm run build && node tests/utilities.mjs && node tests/smoke.cjs && node tests/import.cjs && node tests/local.cjs && node tests/studio.cjs && node tests/layout.cjs && node tests/release.cjs && node tests/wild-html.cjs"
+  },
+  "dependencies": {
+    "dompurify": "^3.5.2",
+    "esbuild": "^0.28.2",
+    "lucide": "^0.468.0",
+    "parse5": "^8.1.1"
+  },
+  "devDependencies": {
+    "playwright": "^1.66.1",
+    "prettier": "^3.10.3"
+  },
+  "version": "0.8.0",
+  "license": "MIT"
+}

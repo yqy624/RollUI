@@ -1,0 +1,2763 @@
+[
+  {
+    "source": "1osm_black-chicken-65",
+    "css": {
+      "font-weight": "bold",
+      "border-width": "2px",
+      "border-radius": "20px"
+    }
+  },
+  {
+    "source": "2Fl00rian6_empty-dolphin-52",
+    "css": {
+      "border": "1px solid rgb(20, 87, 244)",
+      "padding": "12px 20px",
+      "border-radius": "7px"
+    }
+  },
+  {
+    "source": "AKHILJITH-VN_curly-lionfish-0",
+    "css": {
+      "border": "none",
+      "padding": "12px 24px",
+      "font-weight": "bold",
+      "text-transform": "uppercase",
+      "letter-spacing": "1px",
+      "border-radius": "8px",
+      "box-shadow": "2px 4px 6px #25d0e3"
+    }
+  },
+  {
+    "source": "Afacanc38_polite-chipmunk-64",
+    "css": {
+      "padding": "12px 24px",
+      "border": "none",
+      "border-radius": "2px",
+      "box-shadow": "0 1px 0 0 rgba(255, 255, 255, .1) inset,\n    0 0 0 1px rgba(0, 0, 0, .7),\n    0 -1px 0 0 rgba(0, 0, 0, .7) inset,\n    0 1px 2px 1px rgba(0, 0, 0, .6)",
+      "font-weight": "600"
+    }
+  },
+  {
+    "source": "AhSiber_great-gecko-98",
+    "css": {
+      "border": "1px solid seagreen",
+      "border-radius": "5px",
+      "padding": "10px"
+    }
+  },
+  {
+    "source": "AkashKobal_blue-octopus-30",
+    "css": {
+      "border": "none",
+      "border-radius": "2em",
+      "font-weight": "bold"
+    }
+  },
+  {
+    "source": "Allyhere_strong-pug-22",
+    "css": {
+      "font-weight": "500",
+      "border": "none",
+      "box-shadow": "0px 0px 20px rgba(71, 184, 255, 0.5), 0px 5px 5px -1px rgba(58, 125, 233, 0.25), inset 4px 4px 8px rgba(175, 230, 255, 0.5), inset -4px -4px 8px rgba(19, 95, 216, 0.35)"
+    }
+  },
+  {
+    "source": "Amikas_polite-seahorse-89",
+    "css": {
+      "padding": "12px 24px",
+      "border": "none",
+      "border-radius": "5px",
+      "box-shadow": "0 5px 15px rgba(0, 0, 0, 0.5)"
+    }
+  },
+  {
+    "source": "Amir10Amir_big-dolphin-56",
+    "css": {
+      "padding": "1em 2em",
+      "border": "0",
+      "font-weight": "500"
+    }
+  },
+  {
+    "source": "AnshKaushal_shy-grasshopper-99",
+    "css": {
+      "border": "1.5px solid black",
+      "padding": "10px",
+      "box-shadow": "3px 3px 6px #101014"
+    }
+  },
+  {
+    "source": "AnthonyPreite_kind-fish-73",
+    "css": {
+      "border": "none",
+      "border-radius": "4px",
+      "font-weight": "700"
+    }
+  },
+  {
+    "source": "AqFox_happy-zebra-99",
+    "css": {
+      "border-radius": "5px",
+      "font-weight": "500",
+      "box-shadow": "inset 2px 2px 2px 0px rgba(255,255,255,.5),\n   7px 7px 20px 0px rgba(0,0,0,.1),\n   4px 4px 5px 0px rgba(0,0,0,.1)"
+    }
+  },
+  {
+    "source": "Artahs_yellow-skunk-98",
+    "css": {
+      "border": "solid",
+      "border-radius": "7px",
+      "font-weight": "600",
+      "text-shadow": "black 2px 1px",
+      "box-shadow": "inset 0px 0px 1.5px 2px #000000, 0px 0px 15px 3px #000000"
+    }
+  },
+  {
+    "source": "AyuuLima_modern-wasp-21",
+    "css": {
+      "border": "none",
+      "padding": "20px",
+      "border-radius": "10px"
+    }
+  },
+  {
+    "source": "BHARGAVPATEL1244_great-catfish-18",
+    "css": {
+      "border": "none",
+      "font-weight": "700",
+      "border-radius": "500px"
+    }
+  },
+  {
+    "source": "Bastimans_itchy-dragon-81",
+    "css": {
+      "padding": "12px 24px",
+      "border": "none",
+      "border-radius": "30px",
+      "font-weight": "bold",
+      "text-shadow": "2px 2px 3px #ffc600",
+      "box-shadow": "2px 2px 3px #ffc600"
+    }
+  },
+  {
+    "source": "Bodyhc_rare-ladybug-6",
+    "css": {
+      "border-radius": "5px",
+      "text-transform": "uppercase",
+      "font-weight": "bold"
+    }
+  },
+  {
+    "source": "Bodyhc_splendid-chicken-97",
+    "css": {
+      "border": "1px solid #725ac1",
+      "border-radius": "30px",
+      "font-weight": "800"
+    }
+  },
+  {
+    "source": "Botwe-Felix5820_nasty-deer-97",
+    "css": {
+      "border": "none",
+      "border-radius": "10em",
+      "font-weight": "500"
+    }
+  },
+  {
+    "source": "Brian-Pob_spotty-treefrog-35",
+    "css": {
+      "border": "none",
+      "border-radius": "5px",
+      "padding": "1rem 2rem"
+    }
+  },
+  {
+    "source": "BurgiSimon_cuddly-monkey-7",
+    "css": {
+      "border": "1.5px rgb(0, 0, 0) inset",
+      "border-radius": "10px",
+      "box-shadow": "0 0 0 1px #ebebeb inset, 0 0 0 2px rgba(255, 255, 255, 0.1) inset,\n    0 8px 0 0 #f5f5f5, 0 8px 8px 1px rgba(0, 0, 0, 0.2)"
+    }
+  },
+  {
+    "source": "BurgiSimon_wonderful-seahorse-35",
+    "css": {
+      "padding": "10px 20px",
+      "border": "2px solid rgba(255, 255, 255, 0.6)",
+      "border-radius": "5px",
+      "box-shadow": "0 6px 7px rgba(0, 0, 0, 0.1),\n    inset 0 2px 4px rgba(255, 255, 255, 0.5)"
+    }
+  },
+  {
+    "source": "Codecite_angry-bullfrog-58",
+    "css": {
+      "font-weight": "500",
+      "text-shadow": "0px 0.5px 0.5px rgba(0, 0, 0, 0.2)",
+      "padding": "0",
+      "border": "none",
+      "border-radius": "25px"
+    }
+  },
+  {
+    "source": "Codecite_fluffy-bear-28",
+    "css": {
+      "border": "0 solid",
+      "border-radius": "999px",
+      "font-weight": "900",
+      "text-transform": "uppercase"
+    }
+  },
+  {
+    "source": "Cornerstone-04_bitter-impala-54",
+    "css": {
+      "padding": "15px",
+      "text-transform": "uppercase",
+      "font-weight": "900"
+    }
+  },
+  {
+    "source": "Cornerstone-04_helpless-cheetah-32",
+    "css": {
+      "border": "2px solid #0f0",
+      "text-transform": "uppercase",
+      "font-weight": "900",
+      "letter-spacing": "2px"
+    }
+  },
+  {
+    "source": "Cornerstone-04_rude-snake-92",
+    "css": {
+      "border": "none",
+      "padding": "12px 18px",
+      "text-transform": "uppercase",
+      "font-weight": "700"
+    }
+  },
+  {
+    "source": "CristianMontoya98_nasty-fish-9",
+    "css": {
+      "border": "none",
+      "border-radius": "0.625em",
+      "font-weight": "bold"
+    }
+  },
+  {
+    "source": "Custyyyy_short-lizard-47",
+    "css": {
+      "border-radius": "4px",
+      "border-width": "0",
+      "box-shadow": "rgba(45, 35, 66, 0.2) 0 2px 4px,rgba(45, 35, 66, 0.15) 0 7px 13px -3px,#D6D6E7 0 -3px 0 inset"
+    }
+  },
+  {
+    "source": "Custyyyy_silent-sheep-31",
+    "css": {
+      "border-radius": "7px",
+      "border": "none",
+      "padding": "1em"
+    }
+  },
+  {
+    "source": "Custyyyy_witty-baboon-62",
+    "css": {
+      "border": "1px solid rgba(0, 0, 0, 0.1)",
+      "border-radius": ".25rem",
+      "box-shadow": "rgba(0, 0, 0, 0.02) 0 1px 3px 0",
+      "font-weight": "600"
+    }
+  },
+  {
+    "source": "DGtalsam_neat-kangaroo-25",
+    "css": {
+      "border-radius": "5px",
+      "font-weight": "500",
+      "box-shadow": "inset 2px 2px 2px 0px rgba(255, 255, 255, .5),\n        7px 7px 20px 0px rgba(0, 0, 0, .1),\n        4px 4px 5px 0px rgba(0, 0, 0, .1)"
+    }
+  },
+  {
+    "source": "Dashrath-Sharma_chatty-tiger-70",
+    "css": {
+      "padding": "1em 2em",
+      "font-weight": "bold",
+      "border": "1px solid rgba(255, 255, 255, 0.18)"
+    }
+  },
+  {
+    "source": "Dashrath-Sharma_heavy-squid-49",
+    "css": {
+      "border": "none",
+      "padding": "1em 2em",
+      "font-weight": "700"
+    }
+  },
+  {
+    "source": "Dashrath-Sharma_tall-robin-16",
+    "css": {
+      "border": "none",
+      "padding": "1em 2em",
+      "border-radius": "8px"
+    }
+  },
+  {
+    "source": "Dear31_good-yak-38",
+    "css": {
+      "border-radius": "10px",
+      "border": "3px black solid",
+      "box-shadow": "2px 2px 1px",
+      "font-weight": "700"
+    }
+  },
+  {
+    "source": "Dear31_hard-moose-96",
+    "css": {
+      "border": "3px solid black",
+      "border-radius": "22px",
+      "box-shadow": "2px 2px 1px  black",
+      "font-weight": "800"
+    }
+  },
+  {
+    "source": "DeepanshuKant_dry-rattlesnake-75",
+    "css": {
+      "border": "none",
+      "font-weight": "bold",
+      "border-radius": "5px"
+    }
+  },
+  {
+    "source": "Deri-Kurniawan_helpless-insect-19",
+    "css": {
+      "font-weight": "700",
+      "text-transform": "uppercase",
+      "border": "none",
+      "border-radius": "50px",
+      "box-shadow": "0 6px 10px rgba(0, 0, 0, 0.1)"
+    }
+  },
+  {
+    "source": "Deri-Kurniawan_moody-cat-79",
+    "css": {
+      "border-radius": "14px",
+      "border": "1px solid rgb(221, 218, 218)",
+      "font-weight": "bold"
+    }
+  },
+  {
+    "source": "DevVaradPatil_terrible-frog-3",
+    "css": {
+      "text-transform": "uppercase",
+      "border-radius": "30px",
+      "border": "none"
+    }
+  },
+  {
+    "source": "EmmaxPlay_rude-yak-98",
+    "css": {
+      "border": "none",
+      "font-weight": "500",
+      "border-radius": "12px"
+    }
+  },
+  {
+    "source": "ErzenXz_slimy-chicken-63",
+    "css": {
+      "padding": "8px",
+      "border-radius": "5px",
+      "border": "2.5px solid #E0E1E4",
+      "box-shadow": "0px 0px 20px -20px"
+    }
+  },
+  {
+    "source": "Fatima-Zahrae-Acharki_witty-dolphin-100",
+    "css": {
+      "border-radius": "8px",
+      "letter-spacing": "5px",
+      "font-weight": "800",
+      "text-transform": "uppercase",
+      "padding": "10px 20px",
+      "border": "none"
+    }
+  },
+  {
+    "source": "Gautammsharma_funny-fly-33",
+    "css": {
+      "border": "none",
+      "font-weight": "bold",
+      "text-transform": "uppercase",
+      "text-shadow": "1px 1px 0 #fff",
+      "box-shadow": "4px 4px 0 #000"
+    }
+  },
+  {
+    "source": "Gautammsharma_silent-turtle-50",
+    "css": {
+      "padding": "1rem 2rem",
+      "border-radius": "2rem",
+      "border": "none",
+      "font-weight": "bold",
+      "text-transform": "uppercase",
+      "text-shadow": "2px 2px #000",
+      "box-shadow": "6px 6px 0px #d63031"
+    }
+  },
+  {
+    "source": "Gautammsharma_wicked-cobra-3",
+    "css": {
+      "padding": "10px 20px",
+      "font-weight": "bold",
+      "border": "2px solid #000",
+      "border-radius": "10px",
+      "box-shadow": "5px 5px 0px #000"
+    }
+  },
+  {
+    "source": "GetYourCode8605_ordinary-wombat-64",
+    "css": {
+      "border": "none",
+      "border-radius": "10px",
+      "font-weight": "600"
+    }
+  },
+  {
+    "source": "Gianluks90_strange-snake-10",
+    "css": {
+      "padding": "1em 2em",
+      "text-transform": "uppercase",
+      "letter-spacing": "0.1em",
+      "border": "none"
+    }
+  },
+  {
+    "source": "Hysean2_unlucky-cat-84",
+    "css": {
+      "border-radius": "2em",
+      "border": "3px solid #414141",
+      "font-weight": "bold"
+    }
+  },
+  {
+    "source": "Iliasman2_grumpy-lizard-3",
+    "css": {
+      "font-weight": "bold",
+      "border-radius": "30px",
+      "border": "2px solid black"
+    }
+  },
+  {
+    "source": "JakkarinKr_tough-goat-61",
+    "css": {
+      "border-radius": "12px",
+      "border": "none",
+      "font-weight": "bold",
+      "box-shadow": "rgba(198, 67, 238, 0.4) -5px 5px, rgba(185, 46, 240, 0.3) -10px 10px"
+    }
+  },
+  {
+    "source": "JasonMep_modern-dragon-25",
+    "css": {
+      "border": "1px solid #f39c12",
+      "border-radius": "5px",
+      "padding": "10px",
+      "box-shadow": "0px 6px 0px #d35400"
+    }
+  },
+  {
+    "source": "JaydipPrajapati1910_itchy-octopus-28",
+    "css": {
+      "border-radius": "5px",
+      "border": "1px solid #0000FF",
+      "font-weight": "600"
+    }
+  },
+  {
+    "source": "JaydipPrajapati1910_tender-dolphin-96",
+    "css": {
+      "border": "none",
+      "border-radius": "16px",
+      "font-weight": "700",
+      "letter-spacing": ".8px",
+      "padding": "13px 19px",
+      "text-transform": "uppercase"
+    }
+  },
+  {
+    "source": "JaydipPrajapati1910_wonderful-walrus-87",
+    "css": {
+      "padding": "0px 15px",
+      "border-radius": "10px",
+      "border": "none",
+      "font-weight": "900"
+    }
+  },
+  {
+    "source": "JesscMendesr_lucky-eagle-6",
+    "css": {
+      "box-shadow": "3px 3px 0px rgba(55, 22, 22, 0.67)",
+      "border": "1px solid rgba(55, 22, 22, 0.67)",
+      "border-radius": "50px"
+    }
+  },
+  {
+    "source": "JhaveLang_hard-penguin-52",
+    "css": {
+      "font-weight": "600",
+      "border-radius": "4em",
+      "border": "0",
+      "box-shadow": "0em 0em 0em 0.3em rgb(251, 213, 213)"
+    }
+  },
+  {
+    "source": "JkHuger_evil-dodo-27",
+    "css": {
+      "border": "none",
+      "padding": "10px 15px",
+      "border-radius": ".25rem"
+    }
+  },
+  {
+    "source": "JkHuger_little-pug-16",
+    "css": {
+      "font-weight": "bold",
+      "box-shadow": "9px 8px 0px -1px#BEE2F9, 9px 8px 0px 1px #000",
+      "border-radius": "11px",
+      "border": "2px solid #000"
+    }
+  },
+  {
+    "source": "JkHuger_loud-baboon-15",
+    "css": {
+      "font-weight": "700",
+      "border": "none",
+      "padding": "12px 24px",
+      "border-radius": "9px",
+      "box-shadow": "0px 1px 2px #2B3044,\n    0px 4px 16px #2B3044"
+    }
+  },
+  {
+    "source": "John-CFO_calm-kangaroo-15",
+    "css": {
+      "border-width": "2px",
+      "border-radius": "6px",
+      "padding": "8px",
+      "box-shadow": "5px 5px 5px rgba(0, 0, 0, 0.5)"
+    }
+  },
+  {
+    "source": "John-CFO_green-rabbit-93",
+    "css": {
+      "border-radius": "5px",
+      "border": "5px solid rgb(255, 255, 255)",
+      "text-transform": "uppercase",
+      "font-weight": "700"
+    }
+  },
+  {
+    "source": "Jonathan2004-binjin_silly-insect-14",
+    "css": {
+      "border": "1px solid rgb(209, 213, 219)",
+      "border-radius": "0.5rem",
+      "font-weight": "600",
+      "box-shadow": "0 1px 2px 0 rgba(0, 0, 0, 0.05)"
+    }
+  },
+  {
+    "source": "KSAplay_horrible-jellyfish-30",
+    "css": {
+      "font-weight": "bold",
+      "border-radius": "15px",
+      "text-shadow": "-2px 2px 5px #33fd30",
+      "border": "2px solid #bbfeb1",
+      "box-shadow": "0 0 0px 1px #42f112,\n    0 0 10px 2px #33fd30,\n    inset 0 0 0px 1px #42f112,\n    inset 0 0 10px 2px #33fd30"
+    }
+  },
+  {
+    "source": "KSAplay_nasty-otter-73",
+    "css": {
+      "font-weight": "bold",
+      "border-radius": "15px",
+      "text-shadow": "-2px 2px 5px #FD3084",
+      "border": "2px solid #FEB1DE",
+      "box-shadow": "0 0 0px 1px #F11271,\n    0 0 10px 2px #FD3084,\n    inset 0 0 0px 1px #F11271,\n    inset 0 0 10px 2px #FD3084"
+    }
+  },
+  {
+    "source": "KSAplay_proud-bullfrog-29",
+    "css": {
+      "font-weight": "bold",
+      "padding": "15px 20px",
+      "border-radius": "2em",
+      "border-width": "0",
+      "box-shadow": "1px 5px 0 0 #0e285d"
+    }
+  },
+  {
+    "source": "KSAplay_strong-panther-58",
+    "css": {
+      "padding": "1em 2em",
+      "font-weight": "bold",
+      "border-width": "0",
+      "border-radius": "1.5em",
+      "text-transform": "uppercase"
+    }
+  },
+  {
+    "source": "Kabak_unlucky-treefrog-77",
+    "css": {
+      "border": "solid #404C5D 1px",
+      "border-radius": "5px",
+      "box-shadow": "-1px -5px 15px #41465B, \n               5px  5px 15px #41465B, \n    inset      5px  5px 10px #212121, \n    inset     -5px -5px 10px #212121"
+    }
+  },
+  {
+    "source": "Kemboi-Dun_lazy-puma-63",
+    "css": {
+      "padding": "14px 24px",
+      "border": "1px solid #181818",
+      "border-radius": "2px"
+    }
+  },
+  {
+    "source": "KhaledMatalkah_chatty-sheep-5",
+    "css": {
+      "border-radius": "5px",
+      "font-weight": "bold",
+      "border": "none",
+      "box-shadow": "0px 2px 6px rgba(0, 0, 0, 0.3)"
+    }
+  },
+  {
+    "source": "KhaledMatalkah_cuddly-zebra-19",
+    "css": {
+      "font-weight": "bold",
+      "border-radius": "50px",
+      "border": "none"
+    }
+  },
+  {
+    "source": "KhaledMatalkah_light-goat-63",
+    "css": {
+      "padding": "12px 24px",
+      "font-weight": "bold",
+      "text-transform": "uppercase",
+      "border": "none",
+      "border-radius": "50px",
+      "box-shadow": "0 4px 6px rgba(0, 0, 0, 0.2)"
+    }
+  },
+  {
+    "source": "KhaledMatalkah_lucky-dragon-53",
+    "css": {
+      "padding": "10px 20px",
+      "font-weight": "bold",
+      "border": "none",
+      "border-radius": "50px",
+      "box-shadow": "0 4px 8px rgba(0, 0, 0, 0.1)"
+    }
+  },
+  {
+    "source": "KhaledMatalkah_neat-snake-57",
+    "css": {
+      "padding": "13px 20px",
+      "border": "none",
+      "text-transform": "uppercase"
+    }
+  },
+  {
+    "source": "KhaledMatalkah_old-emu-32",
+    "css": {
+      "padding": "10px 20px",
+      "border-radius": "5px",
+      "border": "2px solid rgba(255, 255, 255, 0.5)"
+    }
+  },
+  {
+    "source": "KhaledMatalkah_selfish-rabbit-36",
+    "css": {
+      "font-weight": "bold",
+      "text-transform": "uppercase",
+      "border": "1px solid #2980b9",
+      "border-radius": "5px",
+      "box-shadow": "0px 4px 6px rgba(0, 0, 0, 0.1), inset 0px 2px 4px rgba(255, 255, 255, 0.2)",
+      "text-shadow": "0px 2px 2px rgba(0, 0, 0, 0.3)"
+    }
+  },
+  {
+    "source": "KhaledMatalkah_stale-squid-66",
+    "css": {
+      "font-weight": "bold",
+      "border-radius": "50px",
+      "border": "none",
+      "border-style": "solid",
+      "border-width": "2px"
+    }
+  },
+  {
+    "source": "KhelVers_orange-lionfish-62",
+    "css": {
+      "font-weight": "bold",
+      "border-radius": "50em",
+      "border": "6px solid #8b93f8",
+      "box-shadow": "0px 8px #1f35ff"
+    }
+  },
+  {
+    "source": "Kilian-DM_slimy-baboon-11",
+    "css": {
+      "font-weight": "bold",
+      "text-transform": "uppercase",
+      "border": "none",
+      "border-radius": "0.25em",
+      "box-shadow": "0 0.15em 0.3em rgba(0, 0, 0, 0.3)"
+    }
+  },
+  {
+    "source": "KlaujonRuamni_evil-sheep-56",
+    "css": {
+      "font-weight": "bold",
+      "border": "none",
+      "border-radius": "30px",
+      "box-shadow": "0 5px 15px rgba(0, 0, 0, 0.2)"
+    }
+  },
+  {
+    "source": "LeryLey_big-baboon-18",
+    "css": {
+      "border-radius": "60px",
+      "border": "2px solid rgb(56, 56, 56)",
+      "font-weight": "600"
+    }
+  },
+  {
+    "source": "Madflows_dangerous-husky-17",
+    "css": {
+      "border": "none",
+      "border-radius": "0.375rem",
+      "box-shadow": "0 0.4rem 0 0 #3700b8",
+      "letter-spacing": "1px",
+      "font-weight": "700"
+    }
+  },
+  {
+    "source": "Madflows_stale-baboon-45",
+    "css": {
+      "padding": "0 2rem",
+      "border-radius": "1.5rem",
+      "border": "none"
+    }
+  },
+  {
+    "source": "Mike11jr_warm-zebra-80",
+    "css": {
+      "padding": "1.1em 2em",
+      "border": "2px solid #fff",
+      "border-radius": "12px",
+      "font-weight": "bolder",
+      "box-shadow": "0 2px 0 2px #000"
+    }
+  },
+  {
+    "source": "Mohammad-Rahme-576_spicy-grasshopper-17",
+    "css": {
+      "font-weight": "bold",
+      "border": "2px solid #8a2be2",
+      "border-radius": "12px",
+      "text-transform": "uppercase",
+      "letter-spacing": "2px"
+    }
+  },
+  {
+    "source": "MuhammadHasann_calm-quail-31",
+    "css": {
+      "font-weight": "900",
+      "border": "2px solid #6d7973",
+      "border-radius": "25px"
+    }
+  },
+  {
+    "source": "MuhammadHasann_old-wombat-33",
+    "css": {
+      "font-weight": "bold",
+      "border": "3px solid #7743db",
+      "border-radius": "8px",
+      "box-shadow": "inset 0 0 10px 1px #7743db, 0 0 10px 5px #7743db"
+    }
+  },
+  {
+    "source": "NabeelAhmadK_fat-fox-21",
+    "css": {
+      "border-radius": "8px",
+      "border": "2px solid #334b79",
+      "font-weight": "bold"
+    }
+  },
+  {
+    "source": "Navarog21_loud-bird-67",
+    "css": {
+      "border": "3px ridge #149CEA",
+      "border-radius": "0.3em",
+      "font-weight": "bold"
+    }
+  },
+  {
+    "source": "Nayzerftn_breezy-grasshopper-31",
+    "css": {
+      "font-weight": "bold",
+      "text-transform": "uppercase",
+      "letter-spacing": "2px",
+      "border": "none"
+    }
+  },
+  {
+    "source": "NomNomcats_angry-firefox-98",
+    "css": {
+      "border-radius": "0.5em",
+      "border": "2px solid #00ffea",
+      "box-shadow": "0 0 20px rgba(0, 255, 234, 0.5)"
+    }
+  },
+  {
+    "source": "NorthFishHasNa_soft-turtle-49",
+    "css": {
+      "border-radius": "4px",
+      "border": "none",
+      "padding": "16px"
+    }
+  },
+  {
+    "source": "PozDevill_hard-cow-33",
+    "css": {
+      "border": "0",
+      "font-weight": "500",
+      "border-radius": "8px"
+    }
+  },
+  {
+    "source": "Praashoo7_brown-quail-45",
+    "css": {
+      "padding": "1em",
+      "border-radius": "15px",
+      "font-weight": "bold",
+      "box-shadow": "inset 2px 5px 10px rgba(0,0,0,0.2)",
+      "letter-spacing": "0.2em",
+      "border": "none"
+    }
+  },
+  {
+    "source": "Praashoo7_clever-turtle-2",
+    "css": {
+      "padding": "1em",
+      "border": "2px dashed #DAA06D",
+      "border-radius": "15px",
+      "box-shadow": "0 0 0 4px #EADDCA, 2px 2px 4px 2px rgba(0, 0, 0, 0.5)"
+    }
+  },
+  {
+    "source": "PranabKumarSahoo_popular-fish-62",
+    "css": {
+      "border-radius": "4px",
+      "border": "none",
+      "font-weight": "bold",
+      "padding": "16px"
+    }
+  },
+  {
+    "source": "PriyanshuGupta28_modern-snail-2",
+    "css": {
+      "font-weight": "bold",
+      "text-transform": "uppercase",
+      "border": "none",
+      "border-radius": "10px"
+    }
+  },
+  {
+    "source": "PriyanshuGupta28_nasty-wasp-10",
+    "css": {
+      "border": "none",
+      "padding": "10px 20px",
+      "border-radius": "4px"
+    }
+  },
+  {
+    "source": "PriyanshuGupta28_short-horse-44",
+    "css": {
+      "padding": "10px 20px",
+      "border": "none",
+      "border-radius": "5px"
+    }
+  },
+  {
+    "source": "PriyanshuGupta28_smooth-elephant-43",
+    "css": {
+      "padding": "10px 20px",
+      "font-weight": "bold",
+      "border": "none",
+      "border-radius": "4px"
+    }
+  },
+  {
+    "source": "PriyanshuGupta28_strong-warthog-30",
+    "css": {
+      "padding": "10px 20px",
+      "border": "2px solid #4a5568",
+      "font-weight": "bold",
+      "text-transform": "uppercase",
+      "letter-spacing": "0.1em"
+    }
+  },
+  {
+    "source": "PriyanshuGupta28_wise-mule-92",
+    "css": {
+      "padding": "10px 20px",
+      "border": "none",
+      "font-weight": "bold",
+      "text-transform": "uppercase",
+      "letter-spacing": "0.1em"
+    }
+  },
+  {
+    "source": "Progee45_lucky-turkey-67",
+    "css": {
+      "padding": "12px 24px",
+      "border": "none",
+      "border-radius": "50px"
+    }
+  },
+  {
+    "source": "Progee45_nice-bobcat-8",
+    "css": {
+      "padding": "10px 20px",
+      "border": "none",
+      "font-weight": "bold",
+      "text-transform": "uppercase",
+      "letter-spacing": "2px",
+      "border-radius": "5px",
+      "box-shadow": "0 4px 8px rgba(0, 0, 0, 0.2)"
+    }
+  },
+  {
+    "source": "Pruthvirajmunde_great-cheetah-48",
+    "css": {
+      "box-shadow": "0px 10px 20px rgba(0, 0, 0, 0.2)",
+      "border-radius": "9999px",
+      "font-weight": "bold",
+      "border": "3px solid #ffffff4d"
+    }
+  },
+  {
+    "source": "Remelens_tasty-bobcat-17",
+    "css": {
+      "border": "0.9px solid #aaa",
+      "border-radius": "2.5px",
+      "padding": "4px 0"
+    }
+  },
+  {
+    "source": "Remon125_perfect-shrimp-95",
+    "css": {
+      "border": "2px solid #6528F7",
+      "font-weight": "bold",
+      "border-radius": "6px",
+      "text-transform": "uppercase"
+    }
+  },
+  {
+    "source": "RenouxM_weak-moose-10",
+    "css": {
+      "padding": "0",
+      "font-weight": "bold",
+      "border": "none",
+      "border-radius": "12px"
+    }
+  },
+  {
+    "source": "RichestsoftSukhbir_big-liger-46",
+    "css": {
+      "border": "1px solid #121212",
+      "font-weight": "700",
+      "border-radius": "50px"
+    }
+  },
+  {
+    "source": "RodrigoRVSN_tidy-dingo-23",
+    "css": {
+      "border": "1px solid #00b4d8",
+      "border-radius": "0.2rem",
+      "font-weight": "bold",
+      "text-transform": "uppercase"
+    }
+  },
+  {
+    "source": "Rodrypaladin_short-wasp-25",
+    "css": {
+      "border": "5px solid #DF34DB",
+      "border-radius": "22px",
+      "box-shadow": "0 5px 0 #dd04d9"
+    }
+  },
+  {
+    "source": "Rodrypaladin_smart-puma-20",
+    "css": {
+      "letter-spacing": ".1em",
+      "text-shadow": "-1px -1px 1px #111111, \n      2px 2px 1px #363636",
+      "border": "3px solid #363636",
+      "padding": "10px 20px"
+    }
+  },
+  {
+    "source": "Roopaish_wicked-moth-24",
+    "css": {
+      "border": "none",
+      "padding": "10px 20px",
+      "font-weight": "700",
+      "border-radius": "10px",
+      "text-transform": "uppercase",
+      "box-shadow": "rgba(233, 30, 99, 0.5)"
+    }
+  },
+  {
+    "source": "Rudra1725_splendid-fish-19",
+    "css": {
+      "border": "solid wheat 2px",
+      "border-radius": "9px",
+      "padding": "12px",
+      "box-shadow": "inset 0 0 4px black",
+      "font-weight": "500"
+    }
+  },
+  {
+    "source": "Satwinder04_plastic-wolverine-30",
+    "css": {
+      "font-weight": "bold",
+      "border": "none",
+      "border-radius": "8px",
+      "padding": "12px 24px",
+      "text-transform": "uppercase",
+      "letter-spacing": "1px",
+      "box-shadow": "0px 4px 0px #a13333"
+    }
+  },
+  {
+    "source": "Satwinder04_tasty-horse-82",
+    "css": {
+      "font-weight": "bold",
+      "text-transform": "uppercase",
+      "border": "none"
+    }
+  },
+  {
+    "source": "SevenAJJY_wet-owl-54",
+    "css": {
+      "font-weight": "700",
+      "text-shadow": "0 1px 1px #fff8c4",
+      "text-transform": "uppercase",
+      "box-shadow": "rgb(99 121 133 / 14%) 0 0 0 4px",
+      "border-radius": "4px",
+      "border": "none",
+      "padding": "0 20px"
+    }
+  },
+  {
+    "source": "Shakil-Babu_moody-mule-8",
+    "css": {
+      "text-transform": "uppercase",
+      "letter-spacing": "2px",
+      "border-radius": "10px",
+      "border": "2px dashed #00BFA6",
+      "box-shadow": "rgba(50, 50, 93, 0.25) 0px 2px 5px -1px, rgba(0, 0, 0, 0.3) 0px 1px 3px -1px"
+    }
+  },
+  {
+    "source": "Shoh2008_hungry-treefrog-88",
+    "css": {
+      "border": "none",
+      "border-radius": "10px",
+      "box-shadow": "0 0 10px #363636, inset 0 0 10px #363636"
+    }
+  },
+  {
+    "source": "Shoh2008_selfish-puma-67",
+    "css": {
+      "border-radius": "3px",
+      "border": "10px #3b0876",
+      "border-style": "dashed double"
+    }
+  },
+  {
+    "source": "Shoh2008_short-newt-45",
+    "css": {
+      "border": "0",
+      "border-radius": "56px",
+      "font-weight": "600"
+    }
+  },
+  {
+    "source": "Showbizfleet_sweet-squid-86",
+    "css": {
+      "font-weight": "600",
+      "border": "none",
+      "border-radius": "5px",
+      "box-shadow": "0px 2px 5px rgba(0, 0, 0, 0.25), inset 0px -1px 0px rgba(255, 255, 255, 0.2)"
+    }
+  },
+  {
+    "source": "ShrinilDhorda_wicked-lionfish-83",
+    "css": {
+      "border": "none",
+      "border-radius": "0.4rem",
+      "text-transform": "uppercase",
+      "font-weight": "700"
+    }
+  },
+  {
+    "source": "SiddhantEngineer_pink-cheetah-76",
+    "css": {
+      "border": "none",
+      "padding": "5px 20px",
+      "border-radius": "10px",
+      "font-weight": "900",
+      "text-shadow": "0px 0px 1px black, 0px 0px 1px black, 0px 0px 1px black"
+    }
+  },
+  {
+    "source": "SteveBloX_light-owl-27",
+    "css": {
+      "border-radius": "8px",
+      "border": "none",
+      "padding": "15px",
+      "font-weight": "bold"
+    }
+  },
+  {
+    "source": "SteveBloX_proud-vampirebat-22",
+    "css": {
+      "border": "0.14em solid #0000FF",
+      "box-shadow": "0px 0.25em 0.25em rgba(0, 0, 0, 0.25)",
+      "border-radius": "0.93em",
+      "text-transform": "uppercase"
+    }
+  },
+  {
+    "source": "SteveBloX_short-fish-35",
+    "css": {
+      "border": "3px solid #315cfd",
+      "border-radius": "45px",
+      "font-weight": "550"
+    }
+  },
+  {
+    "source": "Sujanthapast0_serious-rattlesnake-31",
+    "css": {
+      "border": "1px solid black",
+      "border-radius": "30px",
+      "font-weight": "bolder",
+      "box-shadow": "0px 0px 1px"
+    }
+  },
+  {
+    "source": "SujitAdroja_sharp-frog-56",
+    "css": {
+      "text-transform": "uppercase",
+      "border": "2px solid purple",
+      "padding": "10px 20px",
+      "font-weight": "bold"
+    }
+  },
+  {
+    "source": "SujitAdroja_strong-bullfrog-56",
+    "css": {
+      "border": "2px solid black",
+      "padding": "1rem 2rem",
+      "border-radius": "0.5rem"
+    }
+  },
+  {
+    "source": "SuliLevente_hard-sloth-56",
+    "css": {
+      "padding": "15px",
+      "text-transform": "uppercase",
+      "font-weight": "bold",
+      "border": "3px double #2D6FBB"
+    }
+  },
+  {
+    "source": "SuliLevente_soft-horse-30",
+    "css": {
+      "border": "3px solid #DFB112",
+      "padding": "10px",
+      "font-weight": "bold",
+      "border-radius": "8px"
+    }
+  },
+  {
+    "source": "TanimMahbub_selfish-goat-90",
+    "css": {
+      "font-weight": "600",
+      "text-transform": "uppercase",
+      "letter-spacing": "1px",
+      "border": "none",
+      "border-radius": "8px",
+      "box-shadow": "0 0 0 3px #2f2e41, 0 6px 0 #2f2e41"
+    }
+  },
+  {
+    "source": "Tanvisharma31_dry-cheetah-92",
+    "css": {
+      "border": "none",
+      "padding": "20px",
+      "font-weight": "bold",
+      "text-transform": "uppercase",
+      "border-radius": "40px",
+      "box-shadow": "0px 8px 15px rgba(0, 0, 0, 0.1)"
+    }
+  },
+  {
+    "source": "TimTrayler_big-crab-49",
+    "css": {
+      "font-weight": "bold",
+      "letter-spacing": "0.1em",
+      "border": "none",
+      "border-radius": "1.1em",
+      "padding": "1em 2em",
+      "box-shadow": "13px 13px 10px #1c1c1c,\n             -13px -13px 10px #262626"
+    }
+  },
+  {
+    "source": "UmangLadha_neat-duck-51",
+    "css": {
+      "border-radius": "4px",
+      "box-shadow": "inset 0 1px 10px 1px #5c8bee, 0px 1px 0 #1d2c4d, 0 6px 0px #1f3053,\n    0 8px 4px 1px #111111",
+      "padding": "10px 0 12px 0",
+      "text-shadow": "0px -1px 1px #1e2d4d"
+    }
+  },
+  {
+    "source": "VashonG_rotten-frog-52",
+    "css": {
+      "border": "0.1px",
+      "box-shadow": "1px 5px 7px #494a4b",
+      "font-weight": "600"
+    }
+  },
+  {
+    "source": "VassoD_hard-panther-41",
+    "css": {
+      "border": "1px solid rgba(255, 255, 255, 0.2)",
+      "padding": "10px 20px",
+      "border-radius": "0.5rem"
+    }
+  },
+  {
+    "source": "Web-Potato_mighty-chipmunk-64",
+    "css": {
+      "font-weight": "600",
+      "letter-spacing": "2px",
+      "border": "none"
+    }
+  },
+  {
+    "source": "Webdevava_purple-tiger-90",
+    "css": {
+      "border": "none",
+      "padding": "10px 14px",
+      "border-radius": "6px"
+    }
+  },
+  {
+    "source": "WhiteNervosa_dull-cougar-87",
+    "css": {
+      "padding": "5px 10px",
+      "font-weight": "600",
+      "border-radius": "5px",
+      "border": "none",
+      "box-shadow": "inset 0px 0px 0px 0px rgba(0, 0, 0, 0), inset 0px 0px 0px 0px rgba(230, 230, 230, 0)"
+    }
+  },
+  {
+    "source": "WhiteNervosa_popular-ladybug-27",
+    "css": {
+      "font-weight": "800",
+      "border": "none",
+      "text-transform": "uppercase"
+    }
+  },
+  {
+    "source": "Wlidha09_chilly-mole-32",
+    "css": {
+      "border": "1px solid #fff",
+      "padding": "0 20px",
+      "text-transform": "uppercase"
+    }
+  },
+  {
+    "source": "Yaseen549_curly-termite-88",
+    "css": {
+      "border": "1px solid #ffffff",
+      "border-radius": "5px",
+      "padding": "10px",
+      "box-shadow": "0px 6px 0px #787878"
+    }
+  },
+  {
+    "source": "Yashwanthnaini_dry-panther-24",
+    "css": {
+      "border": "none",
+      "border-radius": "20px",
+      "font-weight": "bold",
+      "padding": "0"
+    }
+  },
+  {
+    "source": "aadium_grumpy-kangaroo-69",
+    "css": {
+      "border": "none",
+      "border-radius": "5em",
+      "box-shadow": "3px 3px 10px 2px #4b4bff, -3px -3px 10px 2px #ff53eb"
+    }
+  },
+  {
+    "source": "aasisodiya_nasty-cat-19",
+    "css": {
+      "border": "none",
+      "padding": "1rem",
+      "border-radius": "1rem",
+      "box-shadow": "0 0.4rem #dfd9d9"
+    }
+  },
+  {
+    "source": "abbos97_wise-jellyfish-49",
+    "css": {
+      "padding": "10px 20px",
+      "font-weight": "900",
+      "border-radius": "4px"
+    }
+  },
+  {
+    "source": "aboalsim114_neat-cow-49",
+    "css": {
+      "border-radius": "5px",
+      "box-shadow": "rgb(121, 18, 55) 0px 4px 0px 0px",
+      "padding": "15px",
+      "border": "none"
+    }
+  },
+  {
+    "source": "aboalsim114_smooth-moose-22",
+    "css": {
+      "border": "2px solid #fff",
+      "text-transform": "uppercase",
+      "border-radius": "30px"
+    }
+  },
+  {
+    "source": "absoluteSTrange_tame-hound-16",
+    "css": {
+      "border-radius": "10px",
+      "border": "0",
+      "letter-spacing": "1.5px",
+      "box-shadow": "rgb(201, 46, 70) 0px 10px 0px 0px"
+    }
+  },
+  {
+    "source": "adamgiebl_big-moose-23",
+    "css": {
+      "border-radius": "3px",
+      "border": "none",
+      "text-shadow": "0px -2px #27ae60"
+    }
+  },
+  {
+    "source": "adamgiebl_fluffy-liger-17",
+    "css": {
+      "padding": "1em 2em",
+      "border": "none",
+      "border-radius": "10px",
+      "font-weight": "700"
+    }
+  },
+  {
+    "source": "adamgiebl_giant-donkey-36",
+    "css": {
+      "font-weight": "900",
+      "border": "3px solid black",
+      "border-radius": "0.4em",
+      "box-shadow": "0.1em 0.1em"
+    }
+  },
+  {
+    "source": "adamgiebl_good-mouse-67",
+    "css": {
+      "border-radius": "50px",
+      "box-shadow": "inset 4px 4px 10px #bcbcbc, inset -4px -4px 10px #ffffff",
+      "border": "2px solid rgb(206, 206, 206)"
+    }
+  },
+  {
+    "source": "adamgiebl_helpless-jellyfish-25",
+    "css": {
+      "border": "2px solid #ff7979",
+      "border-radius": "5px",
+      "padding": "10px 15px",
+      "text-transform": "uppercase",
+      "letter-spacing": "2px",
+      "font-weight": "bold",
+      "box-shadow": "2px 2px 10px #ff7979"
+    }
+  },
+  {
+    "source": "adamgiebl_hot-catfish-48",
+    "css": {
+      "font-weight": "900",
+      "border": "none",
+      "border-radius": "5px"
+    }
+  },
+  {
+    "source": "adamgiebl_lucky-donkey-6",
+    "css": {
+      "border-radius": "0.5em",
+      "border": "1px solid #e8e8e8",
+      "box-shadow": "6px 6px 12px #c5c5c5,\n             -6px -6px 12px #ffffff"
+    }
+  },
+  {
+    "source": "adamgiebl_massive-insect-65",
+    "css": {
+      "border-radius": "8px",
+      "border-width": "2px",
+      "box-shadow": "rgba(83, 109, 254, 0.2) 0 2px 4px, rgba(83, 109, 254, 0.15) 0 7px 13px -3px, #D6D6E7 0 -3px 0 inset"
+    }
+  },
+  {
+    "source": "adamgiebl_popular-termite-0",
+    "css": {
+      "letter-spacing": "2px",
+      "text-transform": "uppercase",
+      "font-weight": "bold",
+      "border": "3px solid #FF0072",
+      "border-radius": "2px",
+      "box-shadow": "0 2px 10px rgba(0, 0, 0, 0.16), 0 3px 6px rgba(0, 0, 0, 0.1)"
+    }
+  },
+  {
+    "source": "adamgiebl_rude-bear-14",
+    "css": {
+      "letter-spacing": "1px",
+      "border": "2px solid #725AC1",
+      "border-radius": "10px",
+      "box-shadow": "inset 0 0 0 0 #725AC1"
+    }
+  },
+  {
+    "source": "adamgiebl_silent-kangaroo-86",
+    "css": {
+      "border": "0",
+      "box-shadow": "0px 0.01em 0.01em rgb(45 35 66 / 40%), 0px 0.3em 0.7em -0.01em rgb(45 35 66 / 30%), inset 0px -0.01em 0px rgb(58 65 111 / 50%)",
+      "padding": "0 2em",
+      "border-radius": "0.3em",
+      "text-shadow": "0 1px 0 rgb(0 0 0 / 40%)"
+    }
+  },
+  {
+    "source": "ahmedrizk101_green-snake-95",
+    "css": {
+      "box-shadow": "-6px 6px 0 0 hsl(60, 100%, 40%)",
+      "border": "none",
+      "text-transform": "uppercase",
+      "font-weight": "bold"
+    }
+  },
+  {
+    "source": "alexreyes091_soft-crab-61",
+    "css": {
+      "padding": "1rem 2rem",
+      "font-weight": "700",
+      "border-radius": ".5rem"
+    }
+  },
+  {
+    "source": "alexroumi_shy-sloth-91",
+    "css": {
+      "border": "unset",
+      "border-radius": "15px",
+      "font-weight": "1000",
+      "box-shadow": "4px 8px 19px -3px rgba(0,0,0,0.27)"
+    }
+  },
+  {
+    "source": "amerfad_fast-moose-81",
+    "css": {
+      "border": "none",
+      "letter-spacing": "2px",
+      "border-radius": "50px",
+      "box-shadow": "0 4px 8px rgba(0, 0, 0, 0.2)"
+    }
+  },
+  {
+    "source": "amralashi_fat-mule-63",
+    "css": {
+      "border-radius": "3rem",
+      "font-weight": "600",
+      "border": "none"
+    }
+  },
+  {
+    "source": "andrew-demchenk0_unlucky-vampirebat-84",
+    "css": {
+      "font-weight": "700",
+      "border": "none",
+      "box-shadow": "0 1px 15px 0 #797f7b"
+    }
+  },
+  {
+    "source": "barisdogansutcu_fuzzy-bullfrog-72",
+    "css": {
+      "border-radius": "50px",
+      "border": "0",
+      "box-shadow": "rgb(0 0 0 / 5%) 0 0 8px",
+      "letter-spacing": "1.5px",
+      "text-transform": "uppercase"
+    }
+  },
+  {
+    "source": "barisdogansutcu_heavy-dragon-15",
+    "css": {
+      "border": "none",
+      "box-shadow": "inset -1px -1px #292929, inset 1px 1px #fff, inset -2px -2px rgb(158, 158, 158), inset 2px 2px #ffffff",
+      "text-transform": "uppercase",
+      "letter-spacing": "2px"
+    }
+  },
+  {
+    "source": "bhaveshxrawat_red-stingray-60",
+    "css": {
+      "border-radius": "24px",
+      "border-style": "none",
+      "box-shadow": "rgba(0, 0, 0, .2) 0 3px 5px -1px,rgba(0, 0, 0, .14) 0 6px 10px 0,rgba(0, 0, 0, .12) 0 1px 18px 0",
+      "font-weight": "500",
+      "letter-spacing": ".25px",
+      "padding": "11px 24px"
+    }
+  },
+  {
+    "source": "bhaveshxrawat_spotty-snail-58",
+    "css": {
+      "border": "none",
+      "border-radius": "9px",
+      "box-shadow": "-5px 5px 10px #191919,\n             5px -5px 10px #292929"
+    }
+  },
+  {
+    "source": "btongheng_blue-bobcat-63",
+    "css": {
+      "font-weight": "800",
+      "letter-spacing": "2px",
+      "border-radius": ".75rem"
+    }
+  },
+  {
+    "source": "cjnoise_stupid-fish-62",
+    "css": {
+      "padding": "10px 20px",
+      "border": "1px solid #3498db",
+      "border-radius": "5px"
+    }
+  },
+  {
+    "source": "cohencoo_massive-monkey-39",
+    "css": {
+      "padding": "10px 2rem",
+      "border": "0",
+      "border-radius": "100rem",
+      "font-weight": "600"
+    }
+  },
+  {
+    "source": "cssbuttons-io_calm-tiger-42",
+    "css": {
+      "padding": "12px 24px",
+      "border": "1px solid #4f4f4f",
+      "border-radius": "4px"
+    }
+  },
+  {
+    "source": "cssbuttons-io_fat-tiger-100",
+    "css": {
+      "border-radius": "16px",
+      "border-width": "0 0 4px",
+      "font-weight": "700",
+      "letter-spacing": ".8px",
+      "padding": "13px 19px",
+      "text-transform": "uppercase"
+    }
+  },
+  {
+    "source": "cssbuttons-io_friendly-dragon-76",
+    "css": {
+      "text-transform": "uppercase",
+      "border-radius": "6em",
+      "border": "none",
+      "font-weight": "500"
+    }
+  },
+  {
+    "source": "cssbuttons-io_plastic-mule-29",
+    "css": {
+      "text-shadow": "0 2px 0 rgb(0 0 0 / 25%)",
+      "border": "0",
+      "text-transform": "uppercase",
+      "letter-spacing": "1px",
+      "font-weight": "900"
+    }
+  },
+  {
+    "source": "cssbuttons-io_stale-rattlesnake-87",
+    "css": {
+      "text-transform": "uppercase",
+      "letter-spacing": "2.5px",
+      "font-weight": "500",
+      "border": "none",
+      "border-radius": "45px",
+      "box-shadow": "0px 8px 15px rgba(0, 0, 0, 0.1)"
+    }
+  },
+  {
+    "source": "cssbuttons-io_wonderful-baboon-62",
+    "css": {
+      "border": "0",
+      "border-radius": "8px",
+      "padding": "3px"
+    }
+  },
+  {
+    "source": "cuatrofender_afraid-monkey-100",
+    "css": {
+      "border": "solid 1px rgba(0, 107, 179, 0.2)",
+      "padding": "10px",
+      "border-radius": "4px"
+    }
+  },
+  {
+    "source": "danilppzz_wet-ape-7",
+    "css": {
+      "border": "1px solid #3e3e3e",
+      "border-radius": "8px",
+      "padding": "14px 24px"
+    }
+  },
+  {
+    "source": "deepak16375_ugly-crab-3",
+    "css": {
+      "font-weight": "bold",
+      "border": "0px",
+      "padding": "1rem 2rem",
+      "border-radius": "15px"
+    }
+  },
+  {
+    "source": "dylanharriscameron_good-dingo-46",
+    "css": {
+      "border": "0.5px solid rgba(0, 0, 0, 0.1)",
+      "border-radius": "15px 15px 12px 12px",
+      "box-shadow": "inset -4px -10px 0px rgba(255, 255, 255, 0.4),\n    inset -4px -8px 0px rgba(0, 0, 0, 0.3),\n    0px 2px 1px rgba(0, 0, 0, 0.3),\n    0px 2px 1px rgba(255, 255, 255, 0.1)"
+    }
+  },
+  {
+    "source": "e-coders_gentle-seahorse-53",
+    "css": {
+      "letter-spacing": "0.5px",
+      "border": "0",
+      "box-shadow": "none",
+      "border-radius": "2px",
+      "text-transform": "uppercase",
+      "font-weight": "500"
+    }
+  },
+  {
+    "source": "e-coders_nervous-chipmunk-49",
+    "css": {
+      "border": "1px solid rgba(27, 31, 35, 0.15)",
+      "border-radius": "6px",
+      "box-shadow": "rgba(27, 31, 35, 0.04) 0 1px 0, rgba(255, 255, 255, 0.25) 0 1px 0 inset",
+      "font-weight": "500",
+      "padding": "6px 16px"
+    }
+  },
+  {
+    "source": "e-coders_new-shrimp-32",
+    "css": {
+      "border": "0.125em solid #1A1A1A",
+      "border-radius": "0.9375em",
+      "font-weight": "600"
+    }
+  },
+  {
+    "source": "eduardo-amaro-maciel_slimy-stingray-64",
+    "css": {
+      "border-radius": "50px",
+      "border": "2px solid #000814",
+      "font-weight": "500",
+      "text-transform": "uppercase"
+    }
+  },
+  {
+    "source": "elijahgummer_stale-fireant-57",
+    "css": {
+      "border": "1px solid #a55d07",
+      "border-radius": "0.3em",
+      "text-transform": "uppercase",
+      "padding": "0 1em",
+      "box-shadow": "0 3px 6px rgba(0, 0, 0, 0.16), 0 3px 6px rgba(110, 80, 20, 0.4),\n    inset 0 -2px 5px 1px rgba(139, 66, 8, 1),\n    inset 0 -1px 1px 3px rgba(250, 227, 133, 1)",
+      "text-shadow": "0 2px 2px rgba(250, 227, 133, 1)"
+    }
+  },
+  {
+    "source": "elijahgummer_sweet-rabbit-5",
+    "css": {
+      "border": "0",
+      "border-radius": "0.5em",
+      "font-weight": "600",
+      "text-shadow": "0 0.0625em 0 #fff"
+    }
+  },
+  {
+    "source": "ercnersoy_average-warthog-24",
+    "css": {
+      "border-radius": "30px",
+      "border": "5px solid #ffffff",
+      "letter-spacing": "5px",
+      "font-weight": "bolder"
+    }
+  },
+  {
+    "source": "ercnersoy_bitter-swan-59",
+    "css": {
+      "padding": "0 20px 0 10px",
+      "border-radius": "10px",
+      "box-shadow": "0px 0px 5px 7px #e7413373",
+      "border": "none",
+      "letter-spacing": "2px"
+    }
+  },
+  {
+    "source": "ercnersoy_friendly-catfish-72",
+    "css": {
+      "padding": "1em 2em",
+      "border-radius": "1em",
+      "border": "5px solid #ffc107"
+    }
+  },
+  {
+    "source": "ercnersoy_good-fly-51",
+    "css": {
+      "border": "0",
+      "box-shadow": "0px 10px 0px 0px rgb(68, 37, 99)",
+      "font-weight": "600"
+    }
+  },
+  {
+    "source": "ercnersoy_perfect-newt-42",
+    "css": {
+      "border-radius": "80px",
+      "text-transform": "uppercase",
+      "border": "none"
+    }
+  },
+  {
+    "source": "ercnersoy_pretty-seahorse-32",
+    "css": {
+      "border": "0",
+      "letter-spacing": "0.1rem",
+      "font-weight": "bolder",
+      "border-radius": "26px"
+    }
+  },
+  {
+    "source": "ercnersoy_spicy-turkey-3",
+    "css": {
+      "padding": "1rem 2rem",
+      "border": "0",
+      "font-weight": "bolder",
+      "border-radius": "0.3rem",
+      "letter-spacing": ".2rem"
+    }
+  },
+  {
+    "source": "ercnersoy_swift-bullfrog-99",
+    "css": {
+      "box-shadow": "0px 0px 0px 3px black",
+      "border": "0",
+      "border-radius": "0.5rem",
+      "font-weight": "bolder",
+      "letter-spacing": "0.1rem",
+      "text-transform": "uppercase"
+    }
+  },
+  {
+    "source": "escannord_old-grasshopper-30",
+    "css": {
+      "border": "solid 2px",
+      "border-radius": "20px",
+      "font-weight": "800"
+    }
+  },
+  {
+    "source": "eslam-hany_grumpy-elephant-48",
+    "css": {
+      "border": "1px solid #002B5B",
+      "text-transform": "uppercase",
+      "border-radius": "15px"
+    }
+  },
+  {
+    "source": "estefaniarizzo_dull-donkey-18",
+    "css": {
+      "padding": "10px 20px",
+      "font-weight": "bold",
+      "border": "none",
+      "border-radius": "10px",
+      "box-shadow": "0 4px 6px rgba(0, 0, 0, 0.1), 0 0 0 4px rgba(0, 0, 0, 0.1) inset"
+    }
+  },
+  {
+    "source": "fcb4355_breezy-bulldog-15",
+    "css": {
+      "padding": "7px 10px",
+      "border": "1px solid #bbb",
+      "font-weight": "600",
+      "border-radius": "4px",
+      "box-shadow": "0 10px 20px rgba(0,0,0,0.2)"
+    }
+  },
+  {
+    "source": "felipesntr_yellow-robin-29",
+    "css": {
+      "border": "3px solid yellow",
+      "border-radius": "1em",
+      "font-weight": "bolder",
+      "box-shadow": "-5px 5px 0px 0px yellow"
+    }
+  },
+  {
+    "source": "flxderdev_fast-treefrog-50",
+    "css": {
+      "border-radius": "50px",
+      "border": "none",
+      "text-shadow": "0 0 0 rgb(255, 255, 255)",
+      "font-weight": "500",
+      "text-transform": "uppercase"
+    }
+  },
+  {
+    "source": "garerim_odd-dragonfly-16",
+    "css": {
+      "border": "none",
+      "font-weight": "bold",
+      "padding": "10px 20px"
+    }
+  },
+  {
+    "source": "gharsh11032000_ancient-elephant-87",
+    "css": {
+      "font-weight": "600",
+      "text-transform": "uppercase",
+      "letter-spacing": "2px",
+      "border": "none"
+    }
+  },
+  {
+    "source": "gharsh11032000_average-falcon-37",
+    "css": {
+      "text-transform": "uppercase",
+      "border": "2px solid #212121",
+      "border-radius": "50%",
+      "box-shadow": "5px 5px 2px rgba(0, 0, 0, 0.15),\n    2px 2px 2px rgba(0, 0, 0, 0.1),\n    -3px -3px 2px rgba(255, 255, 255, 0.05),\n    -2px -2px 1px rgba(255, 255, 255, 0.05)"
+    }
+  },
+  {
+    "source": "gharsh11032000_bad-dragon-47",
+    "css": {
+      "border": "2px solid",
+      "font-weight": "600",
+      "text-transform": "uppercase"
+    }
+  },
+  {
+    "source": "gharsh11032000_bright-warthog-8",
+    "css": {
+      "font-weight": "600",
+      "text-transform": "uppercase",
+      "border": "none",
+      "border-radius": "10px"
+    }
+  },
+  {
+    "source": "gharsh11032000_cuddly-turkey-5",
+    "css": {
+      "border": "none",
+      "padding": "12px",
+      "border-radius": "8px"
+    }
+  },
+  {
+    "source": "gharsh11032000_foolish-sloth-90",
+    "css": {
+      "padding": "10px 24px",
+      "border": "2px solid rgb(193, 163, 98)",
+      "border-radius": "34px",
+      "font-weight": "600"
+    }
+  },
+  {
+    "source": "gharsh11032000_massive-gecko-17",
+    "css": {
+      "border": "none",
+      "text-transform": "uppercase",
+      "font-weight": "600",
+      "border-radius": "8px"
+    }
+  },
+  {
+    "source": "gharsh11032000_orange-hound-27",
+    "css": {
+      "padding": "15px 20px",
+      "font-weight": "600",
+      "border": "2px solid #414141",
+      "border-radius": "10px",
+      "text-transform": "uppercase"
+    }
+  },
+  {
+    "source": "gharsh11032000_weak-fox-87",
+    "css": {
+      "font-weight": "600",
+      "border": "2px solid #cfef00",
+      "border-radius": "10px"
+    }
+  },
+  {
+    "source": "gksckt_young-eagle-60",
+    "css": {
+      "border-radius": "4px",
+      "font-weight": "bold",
+      "letter-spacing": "1px",
+      "border": "none"
+    }
+  },
+  {
+    "source": "glisovic01_purple-shrimp-29",
+    "css": {
+      "font-weight": "600",
+      "border-radius": "30em",
+      "border-style": "none",
+      "text-transform": "uppercase",
+      "letter-spacing": "2px",
+      "box-shadow": "1px 1px 12px #000000"
+    }
+  },
+  {
+    "source": "hamoode-taha-04_red-cobra-61",
+    "css": {
+      "border-radius": "5px",
+      "border-style": "solid",
+      "text-transform": "uppercase",
+      "border-width": "2px",
+      "font-weight": "500",
+      "letter-spacing": "2px"
+    }
+  },
+  {
+    "source": "iZOXVL_wise-goat-75",
+    "css": {
+      "border": "2px solid #2c2c2c",
+      "border-radius": "30px",
+      "font-weight": "bold"
+    }
+  },
+  {
+    "source": "iamriishav_old-liger-56",
+    "css": {
+      "border": "none",
+      "border-radius": "30px",
+      "box-shadow": "0 5px 15px rgba(33, 33, 33, .2)"
+    }
+  },
+  {
+    "source": "ilyas-hadi_good-deer-47",
+    "css": {
+      "padding": "1.1rem 2.2rem",
+      "font-weight": "600",
+      "border": "none"
+    }
+  },
+  {
+    "source": "irfnmdlptra_black-warthog-78",
+    "css": {
+      "text-transform": "uppercase",
+      "letter-spacing": "2px",
+      "border-radius": "40px",
+      "border": "none"
+    }
+  },
+  {
+    "source": "iswearcristi_breezy-skunk-21",
+    "css": {
+      "border-style": "dashed",
+      "border-radius": "0.25em",
+      "border-width": "2px"
+    }
+  },
+  {
+    "source": "kevkevkevin_bright-monkey-48",
+    "css": {
+      "border": "2px solid #246bfd",
+      "border-radius": "30px",
+      "font-weight": "600"
+    }
+  },
+  {
+    "source": "kevkevkevin_tall-horse-10",
+    "css": {
+      "font-weight": "700",
+      "border-radius": "10px",
+      "text-transform": "capitalize",
+      "border": "none"
+    }
+  },
+  {
+    "source": "killiandvcz_giant-turkey-14",
+    "css": {
+      "border": "none",
+      "box-shadow": "inset rgba(255, 255, 255, 0.418) 3px 3px 5px",
+      "border-radius": "50px"
+    }
+  },
+  {
+    "source": "kiru2741_silly-yak-73",
+    "css": {
+      "padding": "10px",
+      "border": "2px solid black",
+      "letter-spacing": "1px"
+    }
+  },
+  {
+    "source": "kleenpulse_dangerous-horse-41",
+    "css": {
+      "border": "0",
+      "text-transform": "uppercase",
+      "box-shadow": "10px 10px 20px rgba(0, 0, 0, .6)"
+    }
+  },
+  {
+    "source": "kosedagyazilim_quick-snail-70",
+    "css": {
+      "font-weight": "bold",
+      "text-transform": "uppercase",
+      "border": "none",
+      "border-radius": "40px",
+      "box-shadow": "0px 4px 0px #0072ff"
+    }
+  },
+  {
+    "source": "krlozCJ_blue-dodo-17",
+    "css": {
+      "border": "none",
+      "padding": "10px 20px",
+      "font-weight": "700",
+      "border-radius": "5px",
+      "box-shadow": "0px 5px 0px 0px #a29bfe"
+    }
+  },
+  {
+    "source": "kyle1dev_chilly-goose-0",
+    "css": {
+      "border": "none",
+      "border-radius": "8px",
+      "font-weight": "bold",
+      "padding": "12px 24px",
+      "box-shadow": "0 4px 8px rgba(0, 0, 0, 0.2)"
+    }
+  },
+  {
+    "source": "laminelawal_sharp-dodo-86",
+    "css": {
+      "border-radius": "30px",
+      "border": "none",
+      "font-weight": "400",
+      "text-shadow": "0 4px 3px black"
+    }
+  },
+  {
+    "source": "learnMyHobby_dangerous-sheep-52",
+    "css": {
+      "text-transform": "uppercase",
+      "letter-spacing": "5px",
+      "font-weight": "bold"
+    }
+  },
+  {
+    "source": "lenfear23_empty-lion-5",
+    "css": {
+      "border-radius": "30px",
+      "border": "1px solid #8F9092",
+      "font-weight": "600",
+      "text-shadow": "0 1px #fff"
+    }
+  },
+  {
+    "source": "lenfear23_terrible-walrus-31",
+    "css": {
+      "border-radius": "10px",
+      "box-shadow": "-5px -5px 15px #444, 5px 5px 15px #222, inset 5px 5px 10px #444, inset -5px -5px 10px #222",
+      "border": "none"
+    }
+  },
+  {
+    "source": "levxyca_tidy-mayfly-7",
+    "css": {
+      "text-transform": "uppercase",
+      "padding": "10px 20px",
+      "border-radius": "10px",
+      "border": "2px solid #FAFAFA",
+      "box-shadow": "3px 3px #fafafa"
+    }
+  },
+  {
+    "source": "linkb15_funny-robin-11",
+    "css": {
+      "text-transform": "uppercase",
+      "font-weight": "600",
+      "border": "none",
+      "border-radius": "999px",
+      "padding": "10px"
+    }
+  },
+  {
+    "source": "mRcOol7_quiet-moth-18",
+    "css": {
+      "border": "none",
+      "border-radius": "10px",
+      "letter-spacing": "1px",
+      "box-shadow": "0 5px 15px rgba(0, 0, 0, 0.2)"
+    }
+  },
+  {
+    "source": "martinval9_nervous-owl-11",
+    "css": {
+      "padding": "13px 20px",
+      "border": "2px solid #B500FF",
+      "border-radius": "10px",
+      "font-weight": "600"
+    }
+  },
+  {
+    "source": "mawi-man_curvy-tiger-34",
+    "css": {
+      "border": "none",
+      "font-weight": "bold",
+      "border-radius": "30px",
+      "box-shadow": "0 8px 15px rgba(0, 0, 0, 0.2)"
+    }
+  },
+  {
+    "source": "mayurd8862_bad-newt-60",
+    "css": {
+      "font-weight": "900",
+      "border-radius": "10px",
+      "border": "1px solid rgb(232, 97, 124)"
+    }
+  },
+  {
+    "source": "mayurd8862_itchy-elephant-78",
+    "css": {
+      "font-weight": "900",
+      "border-radius": "10px",
+      "border": "none",
+      "text-shadow": "1px 1px 2px rgba(0, 0, 0, 0.8)",
+      "box-shadow": "0 0 10px rgba(55, 0, 255, 0.5)"
+    }
+  },
+  {
+    "source": "megasteve19_shy-eel-92",
+    "css": {
+      "border": "none",
+      "font-weight": "500",
+      "border-radius": "0.5rem",
+      "box-shadow": "0 0.5rem 1rem rgba(0, 0, 0, 0.15)"
+    }
+  },
+  {
+    "source": "mi-series_fat-rabbit-79",
+    "css": {
+      "border": "2px solid #000",
+      "text-transform": "uppercase",
+      "letter-spacing": "2px",
+      "font-weight": "500"
+    }
+  },
+  {
+    "source": "mi-series_terrible-sheep-85",
+    "css": {
+      "font-weight": "500px",
+      "letter-spacing": "2px",
+      "text-transform": "uppercase",
+      "padding": "0",
+      "border-radius": "6px",
+      "border": "none"
+    }
+  },
+  {
+    "source": "mi-series_wicked-sloth-7",
+    "css": {
+      "padding": "0",
+      "border": "none",
+      "border-radius": "5px",
+      "box-shadow": "0 2px 0 #494a4b"
+    }
+  },
+  {
+    "source": "mobinkakei_silent-kangaroo-88",
+    "css": {
+      "text-transform": "uppercase",
+      "border": "1px solid rgba(22, 76, 167, 0.6)",
+      "border-radius": "10px",
+      "font-weight": "400"
+    }
+  },
+  {
+    "source": "mobinkakei_wise-walrus-71",
+    "css": {
+      "padding": "1em 1em",
+      "border": "none",
+      "text-transform": "uppercase",
+      "letter-spacing": "4px",
+      "text-shadow": "0 10px 10px #000"
+    }
+  },
+  {
+    "source": "mrhyddenn_afraid-skunk-10",
+    "css": {
+      "border": "none",
+      "padding": "10px 20px",
+      "font-weight": "600",
+      "text-transform": "uppercase"
+    }
+  },
+  {
+    "source": "mrhyddenn_cuddly-zebra-68",
+    "css": {
+      "padding": "4px 12px",
+      "border": "none",
+      "border-radius": "7px"
+    }
+  },
+  {
+    "source": "mrhyddenn_mighty-duck-73",
+    "css": {
+      "box-shadow": "#094c66 4px 4px 0px",
+      "border-radius": "8px",
+      "padding": "15px 10px",
+      "border": "none",
+      "font-weight": "bold",
+      "text-transform": "uppercase"
+    }
+  },
+  {
+    "source": "mrhyddenn_modern-puma-17",
+    "css": {
+      "border": "none",
+      "text-transform": "uppercase",
+      "border-radius": "10px",
+      "font-weight": "300"
+    }
+  },
+  {
+    "source": "mrhyddenn_moody-badger-62",
+    "css": {
+      "padding": "10px 20px",
+      "border": "none",
+      "border-radius": "7px",
+      "letter-spacing": "4px",
+      "font-weight": "700",
+      "text-transform": "uppercase"
+    }
+  },
+  {
+    "source": "mrhyddenn_slimy-jellyfish-95",
+    "css": {
+      "border-radius": "100px",
+      "border": "none",
+      "font-weight": "600"
+    }
+  },
+  {
+    "source": "mrhyddenn_stale-cheetah-42",
+    "css": {
+      "padding": "10px 20px",
+      "border-radius": "7px",
+      "border": "1px solid rgb(61, 106, 255)",
+      "text-transform": "uppercase",
+      "font-weight": "600",
+      "letter-spacing": "2px"
+    }
+  },
+  {
+    "source": "mucahit312ataman610_bright-rattlesnake-77",
+    "css": {
+      "padding": "10px 20px",
+      "font-weight": "bold",
+      "border-radius": "50px",
+      "box-shadow": "0 8px 15px rgba(0, 0, 0, 0.1)"
+    }
+  },
+  {
+    "source": "nazarbayev01_moody-otter-91",
+    "css": {
+      "padding": "1em 2em",
+      "border": "none",
+      "border-radius": "5px",
+      "font-weight": "bold",
+      "letter-spacing": "3px",
+      "text-transform": "uppercase"
+    }
+  },
+  {
+    "source": "newrocker2468_tiny-frog-22",
+    "css": {
+      "font-weight": "bold",
+      "border": "none",
+      "border-radius": "5px",
+      "padding": "1.2em"
+    }
+  },
+  {
+    "source": "niat786_moody-horse-75",
+    "css": {
+      "border-radius": ".25rem",
+      "text-transform": "uppercase",
+      "font-weight": "400",
+      "letter-spacing": "1.2px",
+      "border": "0 solid"
+    }
+  },
+  {
+    "source": "niat786_tender-cobra-42",
+    "css": {
+      "border-radius": "999px",
+      "padding": "1em 2em",
+      "border": "none",
+      "text-transform": "uppercase",
+      "font-weight": "500"
+    }
+  },
+  {
+    "source": "nikk7007_blue-mayfly-40",
+    "css": {
+      "border-radius": ".3em",
+      "font-weight": "400",
+      "border": "1px solid",
+      "text-transform": "uppercase"
+    }
+  },
+  {
+    "source": "nikk7007_nasty-wasp-56",
+    "css": {
+      "border-radius": "6px",
+      "font-weight": "300",
+      "text-transform": "uppercase"
+    }
+  },
+  {
+    "source": "nishikalewis_young-rat-46",
+    "css": {
+      "border": "2px solid cyan",
+      "padding": "1em 2em",
+      "border-radius": "0.5em"
+    }
+  },
+  {
+    "source": "pipic1_slimy-parrot-86",
+    "css": {
+      "border": "none",
+      "border-radius": "3px",
+      "text-transform": "uppercase",
+      "font-weight": "bold"
+    }
+  },
+  {
+    "source": "portseif_afraid-baboon-7",
+    "css": {
+      "border": "1px solid rgb(209,213,219)",
+      "border-radius": ".5rem",
+      "font-weight": "600",
+      "box-shadow": "0 1px 2px 0 rgba(0, 0, 0, 0.05)"
+    }
+  },
+  {
+    "source": "portseif_popular-octopus-83",
+    "css": {
+      "font-weight": "700",
+      "text-transform": "uppercase",
+      "border": "0",
+      "padding": "1rem"
+    }
+  },
+  {
+    "source": "pranav0s_modern-firefox-53",
+    "css": {
+      "padding": "1.2em 1rem",
+      "font-weight": "bold",
+      "border-radius": "30px",
+      "text-shadow": "2px 2px 3px rgb(136 0 136 / 50%)",
+      "border": "none"
+    }
+  },
+  {
+    "source": "praveen-prasad2_swift-yak-93",
+    "css": {
+      "border-radius": "30em",
+      "border": "none",
+      "box-shadow": "6px 6px 12px #c5c5c5,\n             -6px -6px 12px #ffffff"
+    }
+  },
+  {
+    "source": "prince192000_bitter-jellyfish-76",
+    "css": {
+      "text-transform": "uppercase",
+      "border": "none",
+      "letter-spacing": "2px"
+    }
+  },
+  {
+    "source": "r7chardgh_great-eel-58",
+    "css": {
+      "border-radius": ".2em",
+      "border": "1px solid #3f3f3f",
+      "box-shadow": "0 .3em 0 .1em #3f3f3f"
+    }
+  },
+  {
+    "source": "r7chardgh_shaggy-octopus-89",
+    "css": {
+      "border": "0",
+      "padding": "1em 2em",
+      "font-weight": "700",
+      "text-transform": "uppercase"
+    }
+  },
+  {
+    "source": "ramdaniAli_mean-cobra-4",
+    "css": {
+      "text-transform": "uppercase",
+      "letter-spacing": "5px",
+      "font-weight": "bold",
+      "padding": "1rem 2rem",
+      "border": "1px solid #ffffff1f",
+      "border-radius": "20px",
+      "box-shadow": "5px 5px 15px #cccccc,\n              -5px -5px 15px #ffffff"
+    }
+  },
+  {
+    "source": "rhino-corey_cowardly-chicken-15",
+    "css": {
+      "font-weight": "500",
+      "text-transform": "uppercase",
+      "border": "none"
+    }
+  },
+  {
+    "source": "rohan-krishu_ugly-frog-36",
+    "css": {
+      "border": "none",
+      "padding": "10px 20px",
+      "border-radius": "5px",
+      "box-shadow": "0px 2px 2px rgba(0, 0, 0, 0.25)"
+    }
+  },
+  {
+    "source": "roroland_wonderful-owl-61",
+    "css": {
+      "padding": "1rem 2rem",
+      "font-weight": "600",
+      "border": "0"
+    }
+  },
+  {
+    "source": "roufkp_chilly-dingo-79",
+    "css": {
+      "font-weight": "600",
+      "letter-spacing": ".1rem",
+      "border": "none",
+      "box-shadow": "inset -20px -16px 0px 2px rgb(2 184 72)",
+      "border-radius": "100px"
+    }
+  },
+  {
+    "source": "roufkp_empty-earwig-5",
+    "css": {
+      "padding": "12px 24px",
+      "border-radius": "100px",
+      "border": "none",
+      "box-shadow": "inset 0px 22px 20px 10px rgb(0, 0, 0)",
+      "font-weight": "800",
+      "letter-spacing": ".1rem"
+    }
+  },
+  {
+    "source": "rrr63_ancient-eel-92",
+    "css": {
+      "font-weight": "bolder",
+      "border": "0px",
+      "border-radius": "5px"
+    }
+  },
+  {
+    "source": "rrr63_empty-cow-96",
+    "css": {
+      "border-radius": "5px",
+      "border": "0",
+      "font-weight": "bolder"
+    }
+  },
+  {
+    "source": "satyamchaudharydev_curvy-rat-14",
+    "css": {
+      "border": "0",
+      "font-weight": "bold",
+      "border-radius": "3px"
+    }
+  },
+  {
+    "source": "satyamchaudharydev_purple-rat-85",
+    "css": {
+      "border": "none",
+      "padding": "1em",
+      "font-weight": "bold",
+      "text-transform": "uppercase",
+      "border-radius": "5px",
+      "letter-spacing": "1px",
+      "box-shadow": "#c0392b 0px 7px 2px, #000 0px 8px 5px"
+    }
+  },
+  {
+    "source": "sekaiking_tidy-starfish-71",
+    "css": {
+      "border-radius": "10em",
+      "font-weight": "600",
+      "padding": "1em 2em",
+      "border": "1px solid black",
+      "box-shadow": "0 0 0 0 black"
+    }
+  },
+  {
+    "source": "seyed-mohsen-mousavi_bitter-snail-5",
+    "css": {
+      "border-radius": "16px",
+      "border": "none",
+      "padding": "20px"
+    }
+  },
+  {
+    "source": "shadowmurphy_little-hound-75",
+    "css": {
+      "border": "1px solid #D1D1D1",
+      "border-radius": "5px",
+      "box-shadow": "0 2px 5px rgba(0, 0, 0, 0.1)",
+      "font-weight": "bold",
+      "text-transform": "uppercase"
+    }
+  },
+  {
+    "source": "sheptalo_chatty-mule-100",
+    "css": {
+      "border-style": "outset",
+      "font-weight": "1000",
+      "border": "7px solid orange"
+    }
+  },
+  {
+    "source": "simontheonlyone_loud-husky-59",
+    "css": {
+      "font-weight": "300",
+      "letter-spacing": "5px",
+      "text-transform": "uppercase",
+      "border": "none"
+    }
+  },
+  {
+    "source": "sofiapetushok_wet-catfish-33",
+    "css": {
+      "border": "none",
+      "padding": "10px 15px",
+      "border-radius": "8px"
+    }
+  },
+  {
+    "source": "speadfreak_perfect-otter-94",
+    "css": {
+      "border-radius": "7px",
+      "text-shadow": "1px 1px 1px #00000040",
+      "box-shadow": "8px 8px 20px 0px #45090059",
+      "font-weight": "500"
+    }
+  },
+  {
+    "source": "suda-code_loud-badger-55",
+    "css": {
+      "border": "0",
+      "border-radius": "100px",
+      "font-weight": "Bold"
+    }
+  },
+  {
+    "source": "suda-code_unlucky-tiger-39",
+    "css": {
+      "padding": "15px 16px",
+      "box-shadow": "0 4px 0 #58a700",
+      "border-radius": "12px"
+    }
+  },
+  {
+    "source": "sujithg444_nasty-mule-87",
+    "css": {
+      "border": "none",
+      "padding": "10px 20px",
+      "border-radius": "25px",
+      "font-weight": "bold",
+      "text-shadow": "0px 1px 2px rgba(0, 0, 0, 0.25)",
+      "box-shadow": "0px 2px 5px rgba(0, 0, 0, 0.2)"
+    }
+  },
+  {
+    "source": "sunnyshaikh_stale-bear-45",
+    "css": {
+      "border": "0",
+      "border-radius": "30px",
+      "text-shadow": "0 1px 2px rgba(0,0,0,.5)",
+      "box-shadow": "inset 0 -2px 10px rgba(0,0,0,.3),\n  0 2px 5px rgba(0,0,0,.3)"
+    }
+  },
+  {
+    "source": "themarcBlanchard_silent-cobra-22",
+    "css": {
+      "border-radius": "5px",
+      "font-weight": "600",
+      "border": "1px solid black"
+    }
+  },
+  {
+    "source": "tranmanhduy0810_honest-goat-14",
+    "css": {
+      "border": "1px solid #dcdcdc",
+      "border-radius": "8px",
+      "padding": "10px 20px",
+      "font-weight": "500",
+      "box-shadow": "0 4px 6px rgba(0, 0, 0, 0.1)"
+    }
+  },
+  {
+    "source": "vikas7754_calm-wombat-35",
+    "css": {
+      "letter-spacing": "0.2em",
+      "border": "1px solid darkgoldenrod",
+      "border-radius": "2em",
+      "text-shadow": "6px 3px 2px rgba(0, 0, 0, 0.2)",
+      "box-shadow": "2px 0 0 5px rgba(76, 255, 97, 0.8)"
+    }
+  },
+  {
+    "source": "vikiWayne_slimy-horse-19",
+    "css": {
+      "padding": "1em 2em",
+      "border": "none",
+      "border-radius": "5px",
+      "font-weight": "bold",
+      "letter-spacing": "5px",
+      "text-transform": "uppercase"
+    }
+  },
+  {
+    "source": "vinodjangid07_calm-bobcat-18",
+    "css": {
+      "border": "none",
+      "border-radius": "50%",
+      "box-shadow": "2px 2px 10px rgba(0, 0, 0, 0.185),\n 0px 3px 3px rgba(255, 255, 255, 0.178) inset,\n 0px -3px 3px rgba(0, 0, 0, 0.281) inset"
+    }
+  },
+  {
+    "source": "vinodjangid07_calm-cougar-24",
+    "css": {
+      "border": "none",
+      "font-weight": "600",
+      "border-radius": "40px",
+      "box-shadow": "2px 2px 10px rgba(0, 0, 0, 0.247)"
+    }
+  },
+  {
+    "source": "vinodjangid07_horrible-husky-70",
+    "css": {
+      "border-radius": "45px",
+      "border": "none",
+      "box-shadow": "0px 10px 10px rgb(210, 187, 253) inset,\n  0px 5px 10px rgba(5, 5, 5, 0.212),\n  0px -10px 10px rgb(124, 54, 255) inset"
+    }
+  },
+  {
+    "source": "vishal2231179_breezy-insect-31",
+    "css": {
+      "border-radius": "10px",
+      "border-style": "double",
+      "font-weight": "600"
+    }
+  },
+  {
+    "source": "watchakorn-18k_chilly-cow-66",
+    "css": {
+      "text-transform": "uppercase",
+      "font-weight": "bold",
+      "border-radius": "10px"
+    }
+  },
+  {
+    "source": "xXJollyHAKERXx_swift-fly-20",
+    "css": {
+      "font-weight": "400",
+      "border": "0px solid",
+      "border-radius": "50px"
+    }
+  },
+  {
+    "source": "zanina-yassine_perfect-penguin-77",
+    "css": {
+      "padding": "12px 17px",
+      "border": "0",
+      "border-radius": "7px",
+      "box-shadow": "inset 0 0 0 1px rgba(255, 255, 255, 0.1)"
+    }
+  },
+  {
+    "source": "zjssun_curly-seahorse-76",
+    "css": {
+      "padding": "10px 22px",
+      "border-radius": "6px",
+      "border": "none"
+    }
+  },
+  {
+    "source": "zjssun_tidy-sloth-40",
+    "css": {
+      "padding": "10px 20px",
+      "text-transform": "uppercase",
+      "border-radius": "8px",
+      "font-weight": "500",
+      "text-shadow": "none",
+      "border": "1px solid #ffffff80"
+    }
+  },
+  {
+    "source": "znvscripts_stale-tiger-99",
+    "css": {
+      "box-shadow": "10px 10px 4px rgba(0, 0, 0, 0.3)",
+      "border-radius": "12px",
+      "border": "3px solid black"
+    }
+  }
+]

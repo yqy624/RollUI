@@ -1,0 +1,31 @@
+<!DOCTYPE html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RollUI 0.8.0 · 网页换装</title><style>/*CSS*/</style>
+<body>
+<header><button id="home" aria-label="RollUI 首页"><svg width="34" height="34" viewBox="0 0 36 36" style="transform:rotate(-10deg)"><rect x="2" y="2" width="32" height="32" rx="9" fill="#ff592e"/><g fill="white"><circle cx="11" cy="11" r="3"/><circle cx="25" cy="11" r="3"/><circle cx="18" cy="18" r="3"/><circle cx="11" cy="25" r="3"/><circle cx="25" cy="25" r="3"/></g></svg>RollUI<small class="version">0.8.0</small></button>
+<div class="landing privacy"><i data-i="shield"></i>文件仅在本地处理</div>
+<div class="editing file"><button id="change"><i data-i="folder"></i><span id="name"></span><i data-i="down"></i></button></div>
+<div class="editing actions"><button id="undo" title="撤销" aria-label="撤销"><i data-i="undo"></i></button><button id="compare"><i data-i="split"></i><span>看原稿</span></button><button class="primary" id="export"><i data-i="download"></i>导出 HTML</button></div>
+<button id="help" aria-label="使用帮助"><i data-i="help"></i><span>使用帮助</span></button><button id="lang" type="button">EN</button></header>
+<input hidden id="picker" type="file" accept=".html,.htm,text/html">
+<main class="landing">
+<h1>给网页<span>换个样子<svg viewBox="0 0 184 16"><path d="M3 13Q78 -2 180 8" stroke="#ff6236" stroke-width="5" fill="none" stroke-linecap="round"/></svg></span></h1>
+<p>拖入 HTML，随机重组组件和布局，锁住你喜欢的部分。</p>
+<div id="drop">
+<svg class="art" viewBox="0 0 192 112" fill="none" aria-hidden="true">
+<defs><filter id="s" x="-50%" y="-50%" width="200%" height="200%"><feDropShadow dx="0" dy="4" stdDeviation="4" flood-color="#50341f" flood-opacity=".14"/></filter></defs>
+<g filter="url(#s)"><g transform="rotate(-17 66 64)"><rect x="34" y="24" width="64" height="74" rx="9" fill="#c4b7ff" stroke="#a793fe"/><rect x="42" y="33" width="46" height="36" rx="4" fill="#eae5ff"/><circle cx="52" cy="45" r="5" fill="#a694f3"/><path d="M42 65l15-12 14 10 12-10v16H42" fill="#9181e4"/></g>
+<g transform="rotate(16 125 60)"><rect x="94" y="22" width="64" height="74" rx="9" fill="#ffc85b" stroke="#f7b13b"/><path d="M106 38h39M106 49h32M106 60h39" stroke="#fff3d2" stroke-width="5" stroke-linecap="round"/></g>
+<path d="M69 10h43l19 19v60q0 10-10 10H69q-10 0-10-10V20q0-10 10-10" fill="white" stroke="#e6dfd9"/><path d="M112 10v12q0 7 7 7h12" fill="#f0ece8" stroke="#e6dfd9"/>
+<path d="M82 40l-9 8 9 8m26-16 9 8-9 8M99 35l-8 26" stroke="#ff6035" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/><rect x="70" y="69" width="50" height="21" rx="5" fill="#ff5a29"/><text x="95" y="84" text-anchor="middle" fill="white" font-family="Arial" font-size="13" font-weight="bold">HTML</text></g>
+<path d="M20 12v16m-8-8h16m140 57v12m-6-6h12M149 4v10m-5-5h10" stroke="#ff7448" stroke-width="3" stroke-linecap="round"/></svg>
+<strong>将 HTML 文件拖到这里</strong>
+<button class="primary" id="choose"><i data-i="upload"></i>选择文件</button>
+<small>支持 .html 和 .htm，最大 5 MB</small></div>
+<div class="exampleTitle">没有文件？试试这些示例</div>
+<div id="samples"></div>
+</main>
+<div class="editing" id="stage"><div id="warning"></div><div id="viewport"></div></div>
+<div class="editing" id="dock"><div id="stats"></div><div class="bar"><select id="mode" aria-label="随机模式"><option value="mix">混合随机</option><option value="component">组件替换</option><option value="layout">布局重组</option><option value="visual">视觉换肤</option></select><button id="locks" title="查看已锁定的组件"><i data-i="lock"></i><span id="nlock"></span></button><label>改动比例 <input type="range" id="range" min="0" max="100" value="80" step="1"><b id="pct"></b></label><button id="roll" class="primary"><i data-i="dice"></i>换一批<kbd>空格</kbd></button></div><div id="list" hidden></div></div>
+<div id="drag" hidden>松开以导入 HTML</div><div role="status" id="toast" hidden></div>
+<dialog><h2></h2><div id="content"></div><footer><button id="cancel">取消</button><button id="ok" class="primary">知道了</button></footer></dialog>
+<script>/*JS*/</script></body></html>
