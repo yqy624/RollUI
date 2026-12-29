@@ -1,5 +1,33 @@
 {
   "name": "rollui",
+  "description": "Zero-token offline UI & layout remixer for React, Vue, and HTML folders — roll 2x2 variations across 36 palettes & 4,624 MIT components, export TSX, Vue, DESIGN.md & Tailwind tokens.",
+  "keywords": [
+    "ui",
+    "design",
+    "tailwind",
+    "react",
+    "vue",
+    "html",
+    "design-system",
+    "remixer",
+    "vibe-coding",
+    "cursor",
+    "claude-code",
+    "offline",
+    "cli"
+  ],
+  "homepage": "https://yqy624.github.io/RollUI/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/yqy624/RollUI.git"
+  },
+  "bugs": {
+    "url": "https://github.com/yqy624/RollUI/issues"
+  },
+  "author": "yqy624 (https://github.com/yqy624)",
+  "engines": {
+    "node": ">=18"
+  },
   "type": "module",
   "scripts": {
     "build": "node build.mjs",
@@ -17,7 +45,10 @@
   "version": "1.0.0",
   "license": "MIT",
   "bin": {
-    "rollui": "./bin/rollui.cjs"
+    "rollui": "bin/rollui.cjs"
+  },
+  "publishConfig": {
+    "registry": "https://registry.npmjs.org/"
   },
   "files": [
     "index.html",
