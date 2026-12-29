@@ -328,7 +328,8 @@
 }
 @media (max-width: 930px) {
   .edit .file,
-  .edit #help {
+  .edit #help,
+  .edit #github span {
     display: none;
   }
   #share {
@@ -343,6 +344,9 @@
   }
 }
 @media (max-width: 620px) {
+  .edit #github {
+    display: none;
+  }
   .edit header {
     gap: 0;
     padding: 0 4px;
@@ -522,6 +526,29 @@ header {
 }
 #help:hover {
   border-color: #aaa;
+}
+#github {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  text-decoration: none;
+  color: #21211f;
+  border: 1px solid #e3e0da;
+  background: #fff;
+  border-radius: 10px;
+  padding: 8px 12px;
+  font-weight: 600;
+  white-space: nowrap;
+  flex-shrink: 0;
+  transition: 0.16s;
+}
+#github:hover {
+  border-color: #ff7448;
+  background: #fff7f3;
+  color: #d74415;
+}
+#github:focus-visible {
+  outline: 3px solid #ffad8b;
 }
 main {
   max-width: 826px;

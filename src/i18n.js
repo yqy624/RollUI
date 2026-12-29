@@ -11,6 +11,8 @@ const strings = {
   看原稿: "Original",
   "导出 HTML": "Export HTML",
   使用帮助: "Help",
+  "在 GitHub 点亮 Star": "Star RollUI on GitHub",
+  "点亮 Star": "Star",
   给网页: "Remix ",
   换个样子: "your page",
   "拖入 HTML，随机重组组件和布局，锁住你喜欢的部分。":
