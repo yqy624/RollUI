@@ -1,6 +1,8 @@
 import { t, english, initLanguage } from "./i18n.js";
 import { ready } from "./library.js";
-import { clean, scan } from "./engine.js";
+import { brandPalette } from "./theme.js";
+import { convert, detect, snippets } from "./code-import.js";
+import { clean, scan, palette } from "./engine.js";
 import {
   mount as paint,
   degraded,
@@ -19,6 +21,9 @@ import { choices } from "./library.js";
 import { setupLibrary } from "./library.js";
 const $ = (id) => document.getElementById(id);
 const paths = {
+  code: "m8 6-6 6 6 6m8-12 6 6-6 6M14 3l-4 18",
+  close: "M6 6l12 12M18 6 6 18",
+  unlock: "M5 10h14v11H5zM8 10V7a4 4 0 1 1 8 0 M12 14v3",
   shield: "M12 2 4 5v6q0 7 8 11 8-4 8-11V5z M8 12l3 3 5-6",
   help: "M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0 M9 9a3 3 0 1 1 5 2l-2 2v1 M12 17h.01",
   download: "M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5",
@@ -60,8 +65,8 @@ $("help").onclick = () =>
   ask(
     "如何使用 RollUI",
     english()
-      ? "1. Open a self-contained HTML file or a sample. All processing stays local.\n\n2. Press Space to roll. Drag Amount to redraw a share of unlocked groups. Zero restores the start of this round.\n\n3. Click a group to lock it. Use the component picker for individual items.\n\n4. Export a static copy without scripts or external files. Save a project to keep your history."
-      : "1. 拖入一份 HTML，或打开示例。文件只在本地处理。\n\n2. 每次拖动都会重新抽取。混合随机会同时切换组件和布局，也可单独选择。每次点击「换一批」或按空格，都在当前页面上继续修改。比例按当前模式下可改动的组计算。拖回 0% 可恢复本轮起点。\n\n3. 点一下组件锁定同组外观，再点解锁。锁住卡片也会保护内部组件。点底栏「已锁定」可切换到单个元素模式。\n\n4. 导出静态 HTML 副本。脚本、表单提交、外部样式和外部图片不随文件载入。适合自带样式的静态页面。",
+      ? "1. Drop or paste HTML, JSX, TSX or Vue, or open a sample. All processing stays local.\n\n2. Choose a style or brand color. Lock the palette to keep it across rolls. Press Space to roll. Drag Amount to redraw a share of unlocked groups. Zero restores the start of this round.\n\n3. Click a group to lock it. Use the component picker for individual items.\n\n4. Export a static copy without scripts or external files. Save a project to keep your history."
+      : "1. 拖入或粘贴 HTML、JSX、TSX、Vue，或打开示例。文件只在本地处理。\n\n2. 选择流派或品牌主色，锁定配色后抽卡保留色板。混合随机会同时切换组件和布局，也可单独选择。每次点击「换一批」或按空格，都在当前页面上继续修改。比例按当前模式下可改动的组计算。拖回 0% 可恢复本轮起点。\n\n3. 点一下组件锁定同组外观，再点解锁。锁住卡片也会保护内部组件。点底栏「已锁定」可切换到单个元素模式。\n\n4. 导出静态 HTML 副本。脚本、表单提交、外部样式和外部图片不随文件载入。适合自带样式的静态页面。",
   );
 function frame() {
   const f = document.createElement("iframe");
@@ -103,7 +108,10 @@ let grouped = [],
   revision = 0;
 const active = () => document.body.classList.contains("edit");
 function leave(fn) {
-  if (active() && (state?.values.some(Boolean) || state?.locks.length))
+  if (
+    active() &&
+    (state?.stage || state?.values.some(Boolean) || state?.locks.length)
+  )
     ask("离开当前页面？", "尚未导出的搭配将会丢失。", "继续", fn);
   else fn();
 }
@@ -123,11 +131,51 @@ $("home").onclick = () =>
     history = [];
   });
 $("drop").onclick = $("change").onclick = () => $("picker").click();
+const paste = $("pasteDialog");
+const sourceCode = $("sourceCode");
+const fileError = "请选择不超过 5 MB 的非空 HTML、JSX、TSX 或 Vue 文件";
+$("paste").onclick = $("pasteEdit").onclick = (e) => {
+  e.stopPropagation();
+  $("pasteStatus").textContent = t("仅提取静态模板，不执行脚本。最大 5 MB。");
+  paste.showModal();
+  sourceCode.focus();
+};
+$("codeExample").onchange = (e) => {
+  if (e.target.value) sourceCode.value = snippets[e.target.value];
+  e.target.value = "";
+  sourceCode.focus();
+};
+$("clipboard").onclick = async () => {
+  try {
+    sourceCode.value = await navigator.clipboard.readText();
+  } catch {
+    $("pasteStatus").textContent = t("请按 Ctrl / Cmd + V 粘贴");
+  }
+  sourceCode.focus();
+};
+$("cancelPaste").onclick = $("closePaste").onclick = () => paste.close();
+$("importCode").onclick = () => {
+  const raw = sourceCode.value;
+  if (!raw.trim() || new Blob([raw]).size > 5242880) {
+    $("pasteStatus").textContent = t(fileError);
+    return;
+  }
+  const name = "RollUI." + detect(raw);
+  let result;
+  try {
+    result = prepare(raw, name);
+  } catch (e) {
+    $("pasteStatus").textContent = t(e.message);
+    return;
+  }
+  paste.close();
+  leave(() => openPage(raw, name, null, null, result));
+};
 function importFile(f) {
   if (!f) return;
   if (/\.rollui$/i.test(f.name)) return archive.load(f);
-  if (!/\.html?$/i.test(f.name) || f.size > 5242880 || !f.size)
-    return message("请选择一份不超过 5 MB 的非空 HTML 文件");
+  if (!/\.(html?|[jt]sx|vue)$/i.test(f.name) || f.size > 5242880 || !f.size)
+    return message(fileError);
   leave(async () => {
     try {
       const text = new TextDecoder("utf-8", { fatal: true }).decode(
@@ -135,7 +183,7 @@ function importFile(f) {
       );
       openPage(text, f.name);
     } catch {
-      message("请使用 UTF-8 编码的 HTML 文件");
+      message("请使用 UTF-8 编码的文件");
     }
   });
 }
@@ -145,7 +193,7 @@ $("picker").onchange = (e) => {
 };
 window.ondragover = (e) => {
   e.preventDefault();
-  if (!modal.open) $("drag").hidden = false;
+  if (!document.querySelector("dialog[open]")) $("drag").hidden = false;
 };
 window.ondragleave = (e) => {
   if (!e.relatedTarget) $("drag").hidden = true;
@@ -153,14 +201,20 @@ window.ondragleave = (e) => {
 window.ondrop = (e) => {
   e.preventDefault();
   $("drag").hidden = true;
-  if (!modal.open) importFile(e.dataTransfer.files[0]);
+  if (!document.querySelector("dialog[open]"))
+    importFile(e.dataTransfer.files[0]);
 };
 setupLibrary(openPage, frame, icon);
-function openPage(raw, name, project, linkCode) {
+function prepare(raw, name) {
+  const { html, warning } = convert(raw, name);
+  const result = clean(html, !!warning);
+  if (warning) result.warnings.unshift(warning);
+  return result;
+}
+function openPage(raw, name, project, linkCode, result) {
   tools.clear();
-  let result;
   try {
-    result = clean(raw);
+    result ??= prepare(raw, name);
   } catch (e) {
     return message(e.message);
   }
@@ -188,11 +242,13 @@ function openPage(raw, name, project, linkCode) {
     doc = f.contentDocument;
     currentFrame = f;
     resetDraw();
-    moving = false;
+    moving = picking = false;
     grouped = scan(doc);
     groups = grouped;
     state = {
       single: false,
+      vibe: "all",
+      pins: {},
       values: groups.map(() => null),
       locks: [],
       pct: 80,
@@ -261,8 +317,8 @@ function openPage(raw, name, project, linkCode) {
       cancelAnimationFrame(resizeFrame);
       resizeFrame = requestAnimationFrame(() => {
         if (currentFrame !== f || !state) return;
-        if (!compare && state.values.some(Boolean))
-          paint(groups, state.values, state.stage);
+        if (!compare && (state.stage || state.values.some(Boolean)))
+          paint(groups, state.values, state.stage, state);
         schedule();
       });
     });
@@ -375,9 +431,9 @@ function switchMode() {
       state.locks.includes(i) ? [k] : [],
     );
     state = {
+      ...state,
       single,
-      mode: state.mode,
-      stage: state.stage,
+      pins: Object.fromEntries(locks.map((i) => [i, state.pins[indices[i]]])),
       values: indices.map((i) => state.values[i]),
       pct: state.pct,
       plan: null,
@@ -455,14 +511,14 @@ const tools = picker({
       state.locks = indices.flatMap((i, k) =>
         state.locks.includes(i) ? [k] : [],
       );
+      state.pins = Object.fromEntries(
+        state.locks.map((i) => [i, state.pins[indices[i]]]),
+      );
       groups = splitGroups();
       state.single = true;
     }
     const i = groups.findIndex((g) => g.nodes.includes(node));
-    if (source === undefined)
-      state.locks = state.locks.includes(i)
-        ? state.locks.filter((x) => x !== i)
-        : [...state.locks, i];
+    if (source === undefined) flipLock(i);
     else state.values[i] = source == null ? null : { local: true, source };
     hover = -1;
     state.plan = null;
@@ -470,14 +526,86 @@ const tools = picker({
   },
   message,
 });
+function flipLock(i) {
+  if (state.locks.includes(i)) {
+    state.locks = state.locks.filter((n) => n !== i);
+    delete state.pins[i];
+  } else {
+    state.locks.push(i);
+    state.pins[i] = state.stage
+      ? { pal: state.stage, vibe: state.vibe || "all" }
+      : null;
+  }
+}
 function toggle(i) {
   save();
   state.plan = null;
-  if (state.locks.includes(i)) state.locks = state.locks.filter((n) => n !== i);
-  else state.locks.push(i);
+  flipLock(i);
   update();
 }
+function showPalette() {
+  $("vibe").value = state.vibe || "all";
+  $("brand").value = state.brand || state.stage?.[2] || "#f45326";
+  $("clearBrand").hidden = !state.brand;
+  const lock = $("lockPalette");
+  lock.setAttribute("aria-pressed", !!state.paletteLocked);
+  lock.title = t(state.paletteLocked ? "解锁配色" : "锁定配色");
+  lock.setAttribute("aria-label", lock.title);
+  lock.firstElementChild.innerHTML = icon(
+    state.paletteLocked ? "lock" : "unlock",
+  );
+  $("swatches").replaceChildren(
+    ...(state.stage || []).map((c) => {
+      const chip = document.createElement("b");
+      chip.style.background = c;
+      return chip;
+    }),
+  );
+}
+function recolor() {
+  state.vibe ??= "all";
+  state.stage = state.brand
+    ? brandPalette(state.brand, state.vibe)
+    : palette(state.vibe, state.stage);
+  state.plan = null;
+  update();
+}
+$("vibe").onchange = (e) => {
+  if (!state) return;
+  save();
+  state.vibe = e.target.value;
+  recolor();
+  e.target.blur();
+};
+$("lockPalette").onclick = (e) => {
+  if (!state) return;
+  save();
+  state.paletteLocked = !state.paletteLocked;
+  state.plan = null;
+  update();
+  if (e.detail) e.currentTarget.blur();
+};
+let picking = false;
+$("brand").oninput = (e) => {
+  if (!state) return;
+  if (!picking) save();
+  picking = true;
+  state.brand = e.target.value;
+  recolor();
+};
+$("brand").onchange = (e) => {
+  if (state && e.target.value !== state.brand) $("brand").oninput(e);
+  picking = false;
+  archive.record();
+};
+$("clearBrand").onclick = () => {
+  if (!state) return;
+  save();
+  state.brand = undefined;
+  recolor();
+};
 function plan(slider = false) {
+  state.vibe ??= "all";
   const old = slider && state.plan ? state.plan.base : state.values;
   state.plan = {
     stage: slider && state.plan ? state.plan.stage : state.stage,
@@ -497,7 +625,12 @@ function render() {
   const { base, items } = state.plan;
   state.values = base.slice();
   state.stage = state.plan.stage;
-  if (amount(items.length) && ["mix", "visual"].includes(state.mode))
+  if (
+    !state.paletteLocked &&
+    !state.brand &&
+    amount(items.length) &&
+    ["mix", "visual"].includes(state.mode)
+  )
     state.stage = items[0][1].pal;
   for (const [i, style] of items.slice(0, amount(items.length)))
     state.values[i] = style;
@@ -507,12 +640,13 @@ function update(record = true) {
   compare = false;
   $("compare").classList.remove("active");
   $("compare").setAttribute("aria-pressed", "false");
-  paint(groups, state.values, state.stage);
+  paint(groups, state.values, state.stage, state);
   const n = eligible().length,
     k = amount(n);
   $("pct").textContent = state.pct + "%";
   $("range").value = state.pct;
   $("mode").value = state.mode;
+  showPalette();
   $("nlock").textContent = t("已锁定") + " " + state.locks.length;
   $("stats").textContent = english()
     ? groups.length +
@@ -569,7 +703,7 @@ function update(record = true) {
   $("export").disabled = !groups.length;
   schedule();
   if (!$("list").hidden) showLocks();
-  if (record && !moving && state) archive.record();
+  if (record && !moving && !picking && state) archive.record();
 }
 function roll() {
   if (!state || $("roll").disabled) return;
@@ -586,7 +720,8 @@ $("range").oninput = (e) => {
   moving = true;
   state.pct = +e.target.value;
   if (state.pct) plan(true);
-  else if (!state.plan) state.plan = { base: state.values.slice(), items: [] };
+  else if (!state.plan)
+    state.plan = { stage: state.stage, base: state.values.slice(), items: [] };
   render();
 };
 $("range").onchange = () => {
@@ -608,7 +743,12 @@ $("compare").onclick = () => {
   compare = !compare;
   $("compare").classList.toggle("active", compare);
   $("compare").setAttribute("aria-pressed", compare);
-  paint(groups, compare ? [] : state.values, compare ? null : state.stage);
+  paint(
+    groups,
+    compare ? [] : state.values,
+    compare ? null : state.stage,
+    compare ? undefined : state,
+  );
   outline();
   if (compare) message("正在查看原稿 · 再点一次返回");
   else $("toast").hidden = true;
@@ -657,7 +797,7 @@ document.addEventListener("click", (e) => {
   if (!e.target.closest("#locks,#list")) $("list").hidden = true;
 });
 function keys(e) {
-  if ($("shareDialog").open) return;
+  if ($("shareDialog").open || paste.open) return;
   if (e.key === "Escape") archive.stopCompare();
   if (e.key === "Escape") tools.clear();
   if (
@@ -689,7 +829,7 @@ $("export").onclick = () => {
     "将下载当前搭配的独立副本，原文件保持不变。\n\n脚本、表单提交和外部资源已停用。请用浏览器打开下载的文件核对效果。",
     "下载副本",
     () => {
-      paint(groups, state.values, state.stage);
+      paint(groups, state.values, state.stage, state);
       const out =
         "<!doctype html>\n" +
         serialize(doc) +
@@ -698,7 +838,7 @@ $("export").onclick = () => {
         " -->";
       if (compare) paint(groups, []);
       const a = document.createElement("a");
-      a.download = file.replace(/\.html?$/i, "") + ".rollui.html";
+      a.download = file.replace(/\.(html?|[jt]sx|vue)$/i, "") + ".rollui.html";
       a.href = URL.createObjectURL(
         new Blob([out], { type: "text/html;charset=utf-8" }),
       );

@@ -1,4 +1,4 @@
-import { sourceAt, skin } from "./library.js";
+import { sourceAt, skin, tailwind, utilityShell } from "./library.js";
 import purify from "dompurify";
 const cache = new Map();
 export function fullControl(el) {
@@ -38,6 +38,76 @@ export function transplant(el, role, index, restore, full = fullControl(el)) {
     el.parentElement?.querySelector(":scope > .absolute,:scope > svg")
   )
     return fallback();
+  if (tailwind(index)) {
+    const data = utilityShell(index);
+    if (!data?.code || data.role !== role) return fallback();
+    // Only transplant the presentation shell. The slot preserves real controls,
+    // their surrounding labels, original table cells and all existing content.
+    const block = role === "卡片" || role === "表格" || full;
+    const host = doc.createElement("span");
+    host.dataset.rollSource = index;
+    host.style.cssText =
+      "display:" +
+      (block ? "block" : "inline-block") +
+      ";min-width:0;max-width:100%;isolation:isolate;vertical-align:middle";
+    if (full) host.style.width = "100%";
+    const shadow = host.attachShadow({ mode: "open", serializable: true });
+    const style = doc.createElement("style");
+    style.dataset.rollUtilities = "";
+    style.textContent =
+      "@layer rolluiBase{:where(.rui-shell){color:" +
+      (data.dark ? "#f9fafb" : "#111827") +
+      "}}" +
+      data.code +
+      "\n:host{max-width:100%}.rui-shell{display:block;max-width:100%;overflow-wrap:anywhere}" +
+      (role === "表格" ? ".rui-shell{overflow-x:auto}" : "");
+    const root = doc.createElement("span");
+    root.className = "rui-shell " + data.classes;
+    root.append(doc.createElement("slot"));
+    shadow.append(style, root);
+    const old = el.getAttribute("style");
+    el.before(host);
+    host.append(el);
+    const styles = {
+      "box-sizing": "border-box",
+      "max-width": "100%",
+      margin: "0",
+      color: "inherit",
+      background: "transparent",
+      border: "0",
+      "box-shadow": "none",
+      ...(role === "表格"
+        ? { width: "100%" }
+        : role === "卡片"
+          ? {}
+          : { font: "inherit", padding: role === "输入框" ? "4px" : "0" }),
+      ...(full ? { width: "100%" } : {}),
+    };
+    for (const [k, v] of Object.entries(styles))
+      el.style.setProperty(k, v, "important");
+    const reset = () => {
+      host.replaceWith(el);
+      if (old === null) el.removeAttribute("style");
+      else el.setAttribute("style", old);
+    };
+    const r = el.getBoundingClientRect(),
+      h = host.getBoundingClientRect();
+    if (
+      !r.width ||
+      !r.height ||
+      r.right > h.right + 1 ||
+      r.bottom > h.bottom + 1 ||
+      r.left < h.left - 1 ||
+      r.top < h.top - 1 ||
+      (full && r.width < h.width * 0.8) ||
+      root.scrollWidth > root.clientWidth + 1
+    ) {
+      reset();
+      return false;
+    }
+    restore.push(reset);
+    return true;
+  }
   if (!cache.has(index)) {
     const safe = purify.sanitize("<div>" + sourceAt(index) + "</div>", {
       RETURN_DOM_FRAGMENT: true,

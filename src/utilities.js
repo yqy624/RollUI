@@ -1,4 +1,23 @@
 // Generate only whitelisted utilities, never interpolate arbitrary CSS.
+// Keep the original HTML utility set stable. Additional component rules
+// must not change the groups or signatures used by older exact codes.
+const componentRules = {
+  "inline-grid": "display:inline-grid",
+  "size-auto": "width:auto;height:auto",
+  "whitespace-nowrap": "white-space:nowrap",
+  "justify-start": "justify-content:flex-start",
+  "items-stretch": "align-items:stretch",
+  "font-black": "font-weight:900",
+  "font-light": "font-weight:300",
+  "font-normal": "font-weight:400",
+  "font-mono": "font-family:ui-monospace,monospace",
+  "text-black": "color:black",
+  "bg-transparent": "background:transparent",
+  "border-2": "border-width:2px",
+  "border-0": "border-width:0",
+  "rounded-none": "border-radius:0",
+  "shadow-xs": "box-shadow:0 1px 2px #0001",
+};
 const fixed = {
   ...Object.fromEntries(
     ["static", "relative", "absolute", "fixed", "sticky"].map((p) => [
@@ -120,7 +139,39 @@ export function readColors(source, colors) {
 function dimension(key) {
   return key.slice(0, -1) + (key.endsWith("w") ? "width" : "height");
 }
-function utility(name, colors) {
+// Static swatches for the utility classes in bundled and imported templates.
+const swatches = new Map();
+for (const [name, stops] of Object.entries({
+  slate:
+    "f8fafc f1f5f9 e2e8f0 cbd5e1 94a3b8 64748b 475569 334155 1e293b 0f172a 020617",
+  gray: "f9fafb f3f4f6 e5e7eb d1d5db 9ca3af 6b7280 4b5563 374151 1f2937 111827 030712",
+  zinc: "fafafa f4f4f5 e4e4e7 d4d4d8 a1a1aa 71717a 52525b 3f3f46 27272a 18181b 09090b",
+  blue: "eff6ff dbeafe bfdbfe 93c5fd 60a5fa 3b82f6 2563eb 1d4ed8 1e40af 1e3a8a 172554",
+  indigo:
+    "eef2ff e0e7ff c7d2fe a5b4fc 818cf8 6366f1 4f46e5 4338ca 3730a3 312e81 1e1b4b",
+  purple:
+    "faf5ff f3e8ff e9d5ff d8b4fe c084fc a855f7 9333ea 7e22ce 6b21a8 581c87 3b0764",
+  green:
+    "f0fdf4 dcfce7 bbf7d0 86efac 4ade80 22c55e 16a34a 15803d 166534 14532d 052e16",
+  emerald:
+    "ecfdf5 d1fae5 a7f3d0 6ee7b7 34d399 10b981 059669 047857 065f46 064e3b 022c22",
+  teal: "f0fdfa ccfbf1 99f6e4 5eead4 2dd4bf 14b8a6 0d9488 0f766e 115e59 134e4a 042f2e",
+  red: "fef2f2 fee2e2 fecaca fca5a5 f87171 ef4444 dc2626 b91c1c 991b1b 7f1d1d 450a0a",
+  amber:
+    "fffbeb fef3c7 fde68a fcd34d fbbf24 f59e0b d97706 b45309 92400e 78350f 451a03",
+  rose: "fff1f2 ffe4e6 fecdd3 fda4af fb7185 f43f5e e11d48 be123c 9f1239 881337 4c0519",
+  violet:
+    "f5f3ff ede9fe ddd6fe c4b5fd a78bfa 8b5cf6 7c3aed 6d28d9 5b21b6 4c1d95 2e1065",
+}))
+  stops
+    .split(" ")
+    .forEach((v, i) =>
+      swatches.set(
+        name + "-" + [50, 100, 200, 300, 400, 500, 600, 700, 800, 900, 950][i],
+        "#" + v,
+      ),
+    );
+function utility(name, colors, extended) {
   let match =
     /^(bg|border|text)-([\w-]+|\[#[a-fA-F0-9]{3}(?:[a-fA-F0-9]{3})?\])(?:\/(100|\d{1,2}))?$/.exec(
       name,
@@ -130,6 +181,7 @@ function utility(name, colors) {
     let hex = token.startsWith("[")
       ? token.slice(1, -1)
       : (colors.get(token) ??
+        (extended ? swatches.get(token) : undefined) ??
         (token === "black" ? "#000" : token === "white" ? "#fff" : null));
     if (hex) {
       if (hex.length === 4)
@@ -162,6 +214,12 @@ function utility(name, colors) {
       ":" +
       match[2]
     );
+  if (extended && Object.hasOwn(componentRules, name))
+    return componentRules[name];
+  if (extended && /^size-\d{1,3}$/.test(name)) {
+    const size = Number(name.slice(5)) / 4 + "rem";
+    return "width:" + size + ";height:" + size;
+  }
   if (/^z-\d{1,3}$/.test(name)) return "z-index:" + name.slice(2);
   match = /^(-?)translate-([xy])-1\/2$/.exec(name);
   if (match)
@@ -219,13 +277,19 @@ function utility(name, colors) {
         : Number(n) / 4 + "rem")
   );
 }
-export function utilities(classes, cdn, missing, colors = new Map()) {
+export function utilities(
+  classes,
+  cdn,
+  missing,
+  colors = new Map(),
+  { shadow = false, extended = true } = {},
+) {
   const widths = { "": 0, sm: 640, md: 768, lg: 1024, xl: 1280, "2xl": 1536 };
   const rules = [];
   for (const token of classes) {
     const match = /^(?:(sm|md|lg|xl|2xl):)?([\w./#\[\]%-]+)$/.exec(token);
     if (!match) continue;
-    const css = utility(match[2], colors);
+    const css = utility(match[2], colors, extended);
     if (css)
       rules.push([
         widths[match[1] || ""],
@@ -241,11 +305,12 @@ export function utilities(classes, cdn, missing, colors = new Map()) {
   }
   if (!rules.length || (!cdn && (!missing || rules.length < 4))) return "";
   return (
-    "<style data-roll-utilities>@layer rolluiBase{*,::before,::after{box-sizing:border-box;border:0 solid #ddd}body,h1,h2,h3,h4,p,ul,figure{margin:0}body{line-height:1.5;font-family:system-ui,sans-serif}img,svg{max-width:100%;height:auto}button,input,textarea,select{font:inherit;max-width:100%}button,input{padding:0}body.overflow-hidden:has(main form){overflow-y:auto}main > div:has(form){min-height:fit-content}h1,h2,h3{line-height:1.2}" +
+    (shadow ? "" : "<style data-roll-utilities>") +
+    "@layer rolluiBase{*,::before,::after{box-sizing:border-box;border:0 solid #ddd}body,h1,h2,h3,h4,p,ul,figure{margin:0}body{line-height:1.5;font-family:system-ui,sans-serif}img,svg{max-width:100%;height:auto}button,input,textarea,select{font:inherit;max-width:100%}button,input{padding:0}body.overflow-hidden:has(main form){overflow-y:auto}main > div:has(form){min-height:fit-content}h1,h2,h3{line-height:1.2}" +
     rules
       .sort(([a], [b]) => a - b)
       .map(([w, r]) => (w ? "@media(min-width:" + w + "px){" + r + "}" : r))
       .join("") +
-    "}</style>"
+    (shadow ? "}" : "}</style>")
   );
 }

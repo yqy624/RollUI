@@ -1,5 +1,6 @@
 import { t } from "./i18n.js";
 import library from "./library.json";
+import { utilities } from "./utilities.js";
 import { clean } from "./engine.js";
 export const license = library.license;
 const { entries, archive } = library;
@@ -10,26 +11,150 @@ const ready = new Response(
     .pipeThrough(new DecompressionStream("gzip")),
 )
   .json()
-  .then((list) => (sources = list));
+  .then((list) => {
+    sources = list;
+    indexUtilities();
+    return sources;
+  });
 const pools = {};
 const categories = new Map();
+// Map compatible shells only. A full page is still available as a sample.
+const categoryRoles = {
+  Buttons: "按钮",
+  Inputs: "输入框",
+  Cards: "卡片",
+  buttons: "按钮",
+  "button-groups": "按钮",
+  badges: "标签",
+  inputs: "输入框",
+  selects: "输入框",
+  cards: "卡片",
+  "blog-cards": "卡片",
+  "product-cards": "卡片",
+  stats: "卡片",
+  alerts: "卡片",
+  toasts: "卡片",
+  testimonials: "卡片",
+  "empty-states": "卡片",
+  "code-blocks": "卡片",
+  pricing: "卡片",
+  tables: "表格",
+};
+const providers = { galaxy: "Galaxy", hyperui: "HyperUI", meraki: "Meraki UI" };
+export const provider = (i) => providers[entries[i].type];
+export const tailwind = (i) => i != null && entries[i].type !== "galaxy";
 entries.forEach(({ category, type }, i) => {
   const key = type + " · " + category;
   if (!categories.has(key)) categories.set(key, []);
   categories.get(key).push(i);
-  if (type === "galaxy") (pools[category] ??= []).push(i);
+  const role = type === "galaxy" && categoryRoles[category];
+  if (role) (pools[role] ??= []).push(i);
 });
-const roles = { 按钮: "Buttons", 卡片: "Cards", 输入框: "Inputs" };
 export { ready };
-export const choices = (role) => pools[roles[role]] || [];
+export const choices = (role) => pools[role] || [];
 export const sourceAt = (i) => sources[i];
-export const sourceName = (i) =>
-  entries[i].path.split("/").pop().replace(".html", "");
-export function assetFor(role) {
-  const pool = pools[roles[role]];
-  return pool && sources.length
-    ? pool[Math.floor(Math.random() * pool.length)]
-    : null;
+export const sourceName = (i) => {
+  const file = entries[i].path.split("/").pop().replace(".html", "");
+  return tailwind(i) ? entries[i].category + "/" + file : file;
+};
+export function assetFor(role, galaxyOnly = false) {
+  if (!sources.length) return null;
+  const ids = choices(role);
+  const subset = galaxyOnly
+    ? ids.filter((i) => !tailwind(i))
+    : Math.random() < 0.3
+      ? ids.filter(tailwind)
+      : ids;
+  const pool = subset.length ? subset : ids;
+  return pool.length ? pool[Math.floor(Math.random() * pool.length)] : null;
+}
+
+// Full pages can supply a button, field or decorative surface. Index only the
+// class list of a compatible element, never the raw markup, text or links.
+const extracts = new Map();
+function indexUtilities() {
+  const tags = {
+    按钮: /^(button|a)$/,
+    输入框: /^(input|select|textarea)$/,
+    标签: /^(span|small)$/,
+    卡片: /^(article|div|section|aside|blockquote|a|pre)$/,
+    表格: /^table$/,
+  };
+  const priority = { buttons: 0, badges: 0, cards: 0, inputs: 0, tables: 0 };
+  const rank = (i) =>
+    priority[entries[i].category] ??
+    (categoryRoles[entries[i].category] ? 1 : 2);
+  const ids = entries
+    .map((_, i) => i)
+    .filter(tailwind)
+    .sort((a, b) => rank(a) - rank(b));
+  for (const i of ids) {
+    const source = sources[i];
+    const body = source.split(/<body[^>]*>/i)[1] || "";
+    const candidates = Array.from(
+      body.matchAll(/<([a-z0-9]+)\b[^>]*?\sclass=["']([^"']+)["']/gi),
+      ([, tag, cls]) => ({ tag, cls }),
+    );
+    let role = categoryRoles[entries[i].category];
+    const styled = (c) => /rounded|shadow|bg-|border/.test(c.cls);
+    let target;
+    if (role) {
+      const matches = candidates.filter((c) => tags[role].test(c.tag));
+      target = matches.find(styled) || matches[0];
+    } else {
+      for (const kind of ["按钮", "输入框", "卡片", "标签"]) {
+        target = candidates.find((c) => tags[kind].test(c.tag) && styled(c));
+        if (target) {
+          role = kind;
+          break;
+        }
+      }
+    }
+    target ??=
+      candidates.find(styled) ||
+      candidates.find((c) => /text-|p[xy]?-[1-9]|ring-/.test(c.cls));
+    if (!target) continue;
+    role ??= /^(img|span|svg|small|label)$/.test(target.tag) ? "标签" : "卡片";
+    let sourceClass = target.cls;
+    if (role === "表格")
+      sourceClass +=
+        " " + (candidates.find((c) => c.tag === "thead")?.cls || "");
+    extracts.set(i, {
+      role,
+      sourceClass,
+      dark: /<html[^>]*class=["'][^"']*\bdark\b/i.test(source),
+    });
+    (pools[role] ??= []).push(i);
+  }
+}
+const shells = new Map();
+export function utilityShell(index) {
+  if (shells.has(index)) return shells.get(index);
+  if (!extracts.has(index)) return;
+  const { role, sourceClass, dark } = extracts.get(index);
+  const list = sourceClass.split(/\s+/);
+  const classes = new Set(
+    [
+      ...list,
+      ...(dark
+        ? list.filter((x) => x.startsWith("dark:")).map((x) => x.slice(5))
+        : []),
+    ].filter(
+      (token) =>
+        /^(?:rounded|bg-|border|shadow|font-|text-|p[xytrbl]?-|tracking-)/.test(
+          token,
+        ) &&
+        !/^(?:text-[4-9]xl|text-\[|p[xytrbl]?-(?:[2-9]\d|1[3-9]))/.test(token),
+    ),
+  );
+  if (role === "输入框" || role === "表格" || !classes.size)
+    classes.add("border");
+  if (![...classes].some((c) => c.startsWith("bg-")))
+    classes.add(dark ? "bg-gray-900" : "bg-white");
+  const code = utilities(classes, true, true, new Map(), { shadow: true });
+  const shell = { role, code, classes: [...classes].join(" "), dark };
+  shells.set(index, shell);
+  return shell;
 }
 const cache = new Map();
 export function skin(index) {
@@ -37,6 +162,23 @@ export function skin(index) {
   if (cache.has(index)) return cache.get(index);
   const style = {};
   const sheet = new CSSStyleSheet();
+  if (tailwind(index)) {
+    const shell = utilityShell(index);
+    if (!shell?.code) return {};
+    sheet.replaceSync(shell.code);
+    for (const rule of sheet.cssRules[0].cssRules) {
+      if (!rule.selectorText?.startsWith(".")) continue;
+      for (const prop of rule.style)
+        if (
+          /^(color|background-color|box-shadow|border-.*|font-weight|font-size|padding.*|letter-spacing)$/.test(
+            prop,
+          )
+        )
+          style[prop] = rule.style.getPropertyValue(prop);
+    }
+    cache.set(index, style);
+    return style;
+  }
   const source = sources[index] || "";
   const block = source.match(/<style[^>]*>([\s\S]*?)<\/style>/i)?.[1];
   if (block) {
@@ -90,7 +232,7 @@ export function setupLibrary(open, frame, icon) {
     preview.querySelector("small").textContent =
       e.type + " · " + e.path.split("/").pop();
     try {
-      const html = clean(sources[current]).html;
+      const html = clean(sources[current], tailwind(current)).html;
       f.srcdoc = html.replace(
         "</head>",
         "<style>body{min-height:85vh;display:grid;place-items:center}</style></head>",

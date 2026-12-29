@@ -1,5 +1,5 @@
 import { t, english } from "./i18n.js";
-import { recipe } from "./recipe.js";
+import { recipe, designTokens } from "./recipe.js";
 import {
   createElement,
   Link,
@@ -16,6 +16,8 @@ import {
 } from "lucide";
 import {
   snapshot,
+  packTheme,
+  readTheme,
   restore,
   pack,
   unpack,
@@ -101,20 +103,40 @@ export function studio(api) {
   const status = add(dialog, "p");
   status.setAttribute("role", "status");
   const footer = add(dialog, "div");
+  async function copyText(text) {
+    try {
+      await navigator.clipboard.writeText(text);
+      status.textContent = t("已复制");
+    } catch {
+      const start = box.value.indexOf(text);
+      box.focus();
+      box.setSelectionRange(start, start + text.length);
+      status.textContent = t("已选中，请按 Ctrl / Cmd + C 复制");
+    }
+  }
+  let snippets;
   const copy = button(
     footer,
     "copyCode",
     "复制搭配码",
     Copy,
-    async () => {
-      try {
-        await navigator.clipboard.writeText(box.value);
-        status.textContent = t("已复制");
-      } catch {
-        box.select();
-        status.textContent = t("已选中，请按 Ctrl / Cmd + C 复制");
-      }
-    },
+    () => copyText(box.value),
+    true,
+  );
+  const cssCopy = button(
+    footer,
+    "copyCss",
+    "CSS",
+    Copy,
+    () => copyText(snippets[0]),
+    true,
+  );
+  const tailwindCopy = button(
+    footer,
+    "copyTailwind",
+    "Tailwind",
+    Copy,
+    () => copyText(snippets[1]),
     true,
   );
   const link = button(
@@ -178,6 +200,7 @@ export function studio(api) {
     portable: "通用码",
     part: "组件码",
     prompt: "AI 提示词",
+    css: "CSS / Tailwind",
     import: "导入",
   })) {
     const b = add(tabs, "button", title);
@@ -219,14 +242,28 @@ export function studio(api) {
       location.protocol.startsWith("http") && ["part", "portable"].includes(key)
     );
     link.disabled = true;
-    const caption = t(key === "prompt" ? "复制提示词" : "复制搭配码");
+    cssCopy.hidden = tailwindCopy.hidden = key !== "css";
+    const caption = t(
+      key === "css"
+        ? "复制代码"
+        : key === "prompt"
+          ? "复制提示词"
+          : "复制搭配码",
+    );
     copy.replaceChildren(
       createElement(Copy, { width: 17, height: 17 }),
       caption,
     );
     copy.title = caption;
     copy.setAttribute("aria-label", caption);
-    box.classList.toggle("prompt", key === "prompt");
+    box.classList.toggle("prompt", key === "prompt" || key === "css");
+    if (key === "css") {
+      snippets = designTokens(api);
+      box.value = snippets.join("\n\n");
+      status.textContent = t("页面样式变量和 Tailwind 主题已生成。");
+      copy.disabled = false;
+      return;
+    }
     if (key === "prompt") {
       box.value = recipe(api);
       status.textContent = t("样式配方在本地生成，不含页面正文。");
@@ -263,8 +300,9 @@ export function studio(api) {
           if (s.values[i] && !map.has(g.role))
             map.set(g.role, pack(s.values[i]));
         });
-        check(map.size, "还没有改动的组件");
+        check(map.size || (s.vibe && s.stage), "还没有改动的组件");
         data.styles = [...map];
+        if (s.vibe && s.stage) data.theme = packTheme(s);
       } else {
         check(select.options.length, "还没有改动的组件");
         const i = +select.value;
@@ -315,7 +353,10 @@ export function studio(api) {
       } else {
         const styles = data.styles;
         check(
-          Array.isArray(styles) && styles.length > 0 && styles.length <= 30,
+          Array.isArray(styles) &&
+            (styles.length > 0 ||
+              (data.kind === "portable" && data.theme?.stage != null)) &&
+            styles.length <= 30,
         );
         const gs = api.groups(),
           allowed = api.allowed();
@@ -334,9 +375,13 @@ export function studio(api) {
         }
         const s = structuredClone(api.state());
         s.plan = null;
-        const target = auto
-          ? gs.findIndex((g) => g.role === styles[0][0])
-          : +select.value;
+        const applyTheme =
+          data.kind === "portable" && data.theme && !s.paletteLocked;
+        if (applyTheme) Object.assign(s, readTheme(data.theme));
+        const target =
+          auto && data.kind === "part"
+            ? gs.findIndex((g) => g.role === styles[0][0])
+            : +select.value;
         let count = 0,
           matched = new Set();
         gs.forEach((g, i) => {
@@ -349,7 +394,10 @@ export function studio(api) {
           count++;
           matched.add(g.role);
         });
-        check(count, "没有可替换的同类组件，请检查锁定状态");
+        check(
+          count || (applyTheme && !styles.length),
+          "没有可替换的同类组件，请检查锁定状态",
+        );
         api.restore(s);
         api.message(
           english()
@@ -400,7 +448,7 @@ export function studio(api) {
         nodes: g.nodes.map((el) => nodes[docBase.index.get(el)]),
       }));
       const previewState = restore(entry.data, groups);
-      mount(groups, previewState.values, previewState.stage);
+      mount(groups, previewState.values, previewState.stage, previewState);
     };
     f.srcdoc = base.html;
     container.append(f);
@@ -514,7 +562,7 @@ export function studio(api) {
       return;
     }
     const a = document.createElement("a");
-    a.download = name.replace(/\.html?$/i, "") + ".rollui";
+    a.download = name.replace(/\.(html?|[jt]sx|vue)$/i, "") + ".rollui";
     a.href = URL.createObjectURL(blob);
     a.click();
     setTimeout(() => URL.revokeObjectURL(a.href), 30000);

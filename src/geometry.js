@@ -1,7 +1,7 @@
 // Keep node identity across wraps. Existing collisions are tolerated only at
 // their original severity, so several small changes cannot compound unnoticed.
-export function guard(doc) {
-  const root = doc.documentElement;
+export function guard(doc, scope, legacy = false) {
+  const root = scope || doc.documentElement;
   const ids = new WeakMap();
   let count = 0;
   function id(el) {
@@ -13,8 +13,19 @@ export function guard(doc) {
       defects = new Map(),
       families = new Map();
     const excess = root.scrollWidth - root.clientWidth;
-    if (excess > 4) defects.set("page", excess);
-    for (const el of [doc.body, ...doc.body.querySelectorAll("*")]) {
+    if (excess > (legacy ? 4 : 0)) defects.set("page", excess);
+    const nodes = scope
+      ? [scope, ...scope.shadowRoot.querySelectorAll("*")]
+      : [doc.body, ...doc.body.querySelectorAll("*")];
+    for (const el of nodes) {
+      if (!legacy && el.shadowRoot && el.hasAttribute("data-roll-source")) {
+        const shell = el.shadowRoot.lastElementChild;
+        if (shell?.clientWidth && shell.scrollWidth > shell.clientWidth + 1)
+          defects.set(
+            "shadow:" + id(el),
+            shell.scrollWidth - shell.clientWidth,
+          );
+      }
       if (el.namespaceURI !== doc.body.namespaceURI) continue;
       const r = el.getBoundingClientRect();
       if (

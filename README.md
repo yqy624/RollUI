@@ -1,4 +1,4 @@
-# RollUI 0.8.0
+# RollUI 0.9.0
 
 [简体中文](README_ZH.md) · [**Live Demo (GitHub Pages)**](https://yqy624.github.io/RollUI/) · [Mirror (Global)](https://yquiety.go.altare.global/rollui/) · [Mirror (CN)](https://yqy666.online/rollui/) · [Single-file download](https://github.com/yqy624/RollUI/releases/latest) · [MIT](LICENSE)
 
@@ -10,9 +10,15 @@ RollUI is an offline design playground for an existing page. Keep the nav, shuff
 
 ![RollUI editor showing a redesigned product page and its visual history](cover.png)
 
+## New in 0.9.0
+
+- Choose from **36 palettes** and six offline font stacks. The **All styles** filter draws from Dark Noir, Neo-Brutalism, Editorial Paper, Swiss Minimal, Soft Modern, Forest & Earth and Retro Risograph. Lock the palette to keep the background while rolling. Pick a brand color to derive a five-color palette, or clear it to return to presets.
+- Drop or paste **HTML, JSX, TSX or Vue** on the home screen or in the editor. Static extraction keeps common attributes, literal styles, the primary Vue branch and a representative list item. Expressions become labels. Scripts, component imports, runtime data and event handlers never run.
+- Browse compatible styles from all three bundled libraries. Under **Share & save → CSS / Tailwind**, copy the five colors, measured radius, shadow and fonts as CSS variables, or copy the color configuration for `tailwind.config.js`. Existing `ROLL4-` codes and `.rollui` projects remain supported.
+
 ## Layout safeguards
 
-The 0.8.0 release candidate preserves wide form controls and positioned icons, reads literal hex colors from Tailwind configuration without executing scripts, and coordinates full-page backgrounds with the selected palette. Run `npm run test:real` with `ROLLUI_LOGIN_HTML` pointing to the external Botanical login fixture. That file is not redistributed.
+RollUI 0.9.0 preserves wide form controls and positioned icons, reads literal hex colors from Tailwind configuration without executing scripts, and coordinates full-page backgrounds with the selected palette. Run `npm run test:real` with `ROLLUI_LOGIN_HTML` pointing to the external Botanical login fixture. That file is not redistributed.
 
 RollUI can mirror panels, stack a sign-in card below an introduction, and rearrange feature grids while keeping form fields in order. It maps 100 Material icon names to offline Lucide SVGs. Unknown names use a circle.
 
@@ -23,9 +29,9 @@ RollUI checks each group for overflow, collisions, squeezed text, excessive grow
 ## Try it in a minute
 
 1. Download the **raw** [index.html](index.html) and open it in a recent Chrome or Edge. GitHub's file viewer only shows source.
-2. Pick a sample or drop a trusted, self-contained UTF-8 HTML file (up to 5 MB and 5,000 elements).
+2. Pick a sample, drop a file or paste trusted UTF-8 HTML, JSX, TSX or Vue code (up to 5 MB and 5,000 elements).
 3. Click a component to lock it. Press **Space** to reroll unlocked groups. Drag Amount back to the same percentage for a fresh draw. Try Layout to explore structures or Style to keep the current layout.
-4. Hover a button, card or field to change one item. Use History to compare, favorite and restore designs.
+4. Hover a button, card, field, badge or table to change one item. Use History to compare, favorite and restore designs.
 5. Export static HTML, download a private project, or copy a styling brief for your app.
 
 Switch between English and Chinese from the header. The editor remembers the language locally where browser storage is available. Samples keep their original copy.
@@ -41,7 +47,7 @@ The brief describes a design. Review the resulting code, responsive breakpoints,
 | Output | What travels |
 | --- | --- |
 | Static HTML | A standalone preview. Scripts, form submission and external resources are disabled. |
-| Private `.rollui` project | Original HTML, current design, locks, history and favorites. Save before closing. Do not post this file publicly. |
+| Private `.rollui` project | Original source, current design, locks, history and favorites. Save before closing. Do not post this file publicly. |
 | Exact code | Design choices and locks for the same source and matching groups. |
 | Portable code | The first changed style per role. Unmatched or protected groups are skipped. |
 | Component code | One selected design for a compatible target. |
@@ -50,7 +56,7 @@ Host **index.html** on a static HTTPS site, e.g. GitHub Pages. In Portable or Co
 
 ## Inside the file
 
-The bundled library contains **4,624 MIT-licensed HTML examples** from [UIverse Galaxy](https://github.com/uiverse-io/galaxy) (3,802), [HyperUI](https://github.com/markmead/hyperui) (594) and [Meraki UI](https://github.com/merakiui/merakiui) (228). Counts include theme variants. The picker uses compatible Galaxy templates for buttons, cards and inputs. Declarative Shadow DOM isolates template styles in exported HTML. Some examples support styling or preview only. External styles, JS-driven apps and complex layouts may render differently. Check text contrast and overflow before publishing.
+The bundled library contains **4,624 MIT-licensed HTML examples** from [UIverse Galaxy](https://github.com/uiverse-io/galaxy) (3,802), [HyperUI](https://github.com/markmead/hyperui) (594) and [Meraki UI](https://github.com/merakiui/merakiui) (228). Counts include theme variants. The picker supports buttons, cards, inputs, badges and tables. For the 822 HyperUI and Meraki UI examples, RollUI extracts presentation classes from a compatible element and builds a local utility stylesheet. Full pages contribute individual styles. Declarative Shadow DOM isolates template styles in exported HTML. Some examples support styling or preview only. External styles, JS-driven apps and complex layouts may render differently. Check text contrast and overflow before publishing.
 
 ## Develop
 

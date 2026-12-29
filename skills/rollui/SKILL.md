@@ -15,7 +15,7 @@ When a user asks to explore multiple visual styles, mirror/stack layouts, or bre
    - Inline critical CSS or include standard Tailwind utility classes (RollUI's offline utility layer and static `tailwind.config` hex extractor handle common utilities and 100 Material Symbols ligatures offline without executing scripts).
    - Keep semantic landmarks (`<header>`, `<nav>`, `<main>`, `<section>`, `<form>`, `<footer>`) and explicit form `<label>` + `<input>` hierarchy so RollUI's structural scanner (`Navigation`, `Hero`, `Columns`, `Card grid`, `Actions`, `Button`, `Card`, `Input`) groups elements accurately.
 2. **Open in RollUI**:
-   - Local standalone build: open `index.html` from the RollUI release (`RollUI-v0.8.0-standalone.html`) in Chrome/Edge, or direct the user to the zero-install browser build at `https://yqy624.github.io/RollUI/` (everything stays 100% client-side in a `default-src 'none'` CSP iframe).
+   - Local standalone build: open `index.html` from the RollUI release (`RollUI-v0.9.0-standalone.html`) in Chrome/Edge, or direct the user to the zero-install browser build at `https://yqy624.github.io/RollUI/` (everything stays 100% client-side in a `default-src 'none'` CSP iframe).
    - Tell the user:
      - Click any section/component they want to preserve to **Lock** it;
      - Press **`Space`** to reroll unlocked layouts (two-column mirroring, centered editorial stack, split-color panels, Bento card grids) and components;

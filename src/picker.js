@@ -11,8 +11,26 @@ import {
   LayoutGrid,
   RotateCcw,
 } from "lucide";
-import { choices, ready, sourceName } from "./library.js";
+import { guard } from "./geometry.js";
+import { choices, ready, sourceName, provider } from "./library.js";
 import { transplant } from "./transplant.js";
+function preview(box, el, role, id) {
+  const undo = [];
+  const check = guard(document, box);
+  const full = transplant(el, role, id, undo);
+  if (!check()) return full;
+  while (undo.length) undo.pop()();
+  return false;
+}
+function sampleTag(role) {
+  return {
+    按钮: "button",
+    输入框: "input",
+    卡片: "article",
+    标签: "span",
+    表格: "table",
+  }[role];
+}
 export function picker({ info, items, change, message }) {
   const make = (tag, parent) => parent.appendChild(document.createElement(tag));
   function icon(b, shape) {
@@ -50,7 +68,7 @@ export function picker({ info, items, change, message }) {
     LayoutGrid,
     () => {
       const list = items();
-      if (!list.length) return message("未找到可替换的按钮、卡片或输入框");
+      if (!list.length) return message("未找到可换装的组件");
       selected = list.includes(selected) ? selected : list[0];
       open();
     },
@@ -75,6 +93,13 @@ export function picker({ info, items, change, message }) {
     selected = items()[+targets.value];
     selected.scrollIntoView({ block: "center" });
     open();
+  };
+  const vendor = make("select", panel);
+  vendor.id = "sourceFilter";
+  vendor.setAttribute("aria-label", "组件来源");
+  vendor.onchange = () => {
+    pg = 0;
+    draw();
   };
   const row = make("div", panel);
   const favorites = btn(row, "只看收藏", Heart, () => {
@@ -194,8 +219,11 @@ export function picker({ info, items, change, message }) {
   function step(dir) {
     const v = info(selected);
     if (!v) return;
-    const list = choices(v.role),
+    const list = choices(v.role).filter(
+        (id) => panel.hidden || !vendor.value || provider(id) === vendor.value,
+      ),
       i = list.indexOf(v.source);
+    if (!list.length) return;
     let next = dir
       ? i < 0
         ? dir > 0
@@ -204,18 +232,12 @@ export function picker({ info, items, change, message }) {
         : (i + dir + list.length) % list.length
       : (i + 1 + Math.floor(Math.random() * (list.length - 1))) % list.length;
     for (let tries = 0; tries < list.length; tries++) {
-      const test = document.createElement(
-        v.role === "按钮"
-          ? "button"
-          : v.role === "输入框"
-            ? "input"
-            : "article",
-      );
+      const test = document.createElement(sampleTag(v.role));
       const temp = make("span", document.body);
       temp.style.cssText = "position:fixed;left:-3000px;top:0;opacity:0";
       temp.attachShadow({ mode: "open" }).append(test);
       test.textContent = selected.textContent;
-      const ok = transplant(test, v.role, list[next], []) || test.style.length;
+      const ok = preview(temp, test, v.role, list[next]) || test.style.length;
       temp.remove();
       if (ok) break;
       next = (next + (dir || 1) + list.length) % list.length;
@@ -256,6 +278,10 @@ export function picker({ info, items, change, message }) {
         ),
       ),
     );
+    vendor.replaceChildren(new Option(t("全部来源"), ""));
+    for (const name of new Set(choices(v.role).map(provider)))
+      vendor.add(new Option(name, name));
+    vendor.hidden = vendor.options.length < 3;
     only = false;
     panel.hidden = false;
     pg = Math.max(0, Math.floor(choices(v.role).indexOf(v.source) / 8));
@@ -265,7 +291,11 @@ export function picker({ info, items, change, message }) {
     const v = info(selected);
     if (!v) return clear();
     const all = choices(v.role),
-      list = only ? all.filter((id) => fav.has(sourceName(id))) : all;
+      list = all.filter(
+        (id) =>
+          (!vendor.value || provider(id) === vendor.value) &&
+          (!only || fav.has(sourceName(id))),
+      );
     title.textContent =
       t(v.role) + (english() ? " library · " : "库 · ") + list.length;
     favorites.classList.toggle("liked", only);
@@ -281,26 +311,21 @@ export function picker({ info, items, change, message }) {
     for (const id of list.slice(pg * 8, pg * 8 + 8)) {
       const b = make("button", grid);
       b.dataset.id = id;
-      b.title = sourceName(id);
+      b.title = provider(id) + " · " + sourceName(id);
       const box = make("span", b),
         scope = box.attachShadow({ mode: "open" });
-      const el = document.createElement(
-        v.role === "按钮"
-          ? "button"
-          : v.role === "输入框"
-            ? "input"
-            : "article",
-      );
+      const el = document.createElement(sampleTag(v.role));
       el.textContent = selected.textContent.trim().slice(0, 28);
       if (v.role === "输入框")
         el.placeholder = selected.placeholder || t("输入框");
       scope.append(el);
-      const full = transplant(el, v.role, id, []);
+      const full = preview(box, el, v.role, id);
       const disabled = !full && !el.style.length;
       b.dataset.empty = disabled ? "1" : "0";
       const label = make("small", b);
       label.textContent =
-        "#" +
+        provider(id) +
+        " #" +
         (all.indexOf(id) + 1) +
         " · " +
         t(full ? "模板" : disabled ? "仅示例" : "样式");

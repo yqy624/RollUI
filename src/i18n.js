@@ -15,15 +15,44 @@ const strings = {
   "点亮 Star": "Star",
   给网页: "Remix ",
   换个样子: "your page",
-  "拖入 HTML，随机重组组件和布局，锁住你喜欢的部分。":
-    "Drop HTML · Lock what you love · Space to Roll",
-  "将 HTML 文件拖到这里": "Drop an HTML file here",
+  "拖入 HTML、JSX 或 Vue，随机重组组件和布局，锁住你喜欢的部分。":
+    "Drop HTML, JSX or Vue · Lock what you love · Space to Roll",
+  将网页或组件文件拖到这里: "Drop a page or component here",
   选择文件: "Choose file",
-  "支持 .html 和 .htm，最大 5 MB": ".html or .htm · Up to 5 MB",
+  ".html · .htm · .jsx · .tsx · .vue　最大 5 MB":
+    ".html · .htm · .jsx · .tsx · .vue · Up to 5 MB",
   "没有文件？试试这些示例": "Try a sample",
   数据看板: "Dashboard",
   个人作品集: "Portfolio",
   产品介绍页: "Product page",
+  风格流派: "Design style",
+  全部风格: "All styles",
+  极夜暗黑: "Dark Noir",
+  新粗野主义: "Neo-Brutalism",
+  暖纸杂志: "Editorial Paper",
+  瑞士极简: "Swiss Minimal",
+  柔和现代: "Soft Modern",
+  森林大地: "Forest & Earth",
+  复古胶片: "Retro Risograph",
+  锁定配色: "Lock palette",
+  解锁配色: "Unlock palette",
+  品牌主色: "Brand color",
+  清除品牌色: "Clear brand color",
+  粘贴代码: "Paste HTML / JSX / Vue",
+  一键粘贴: "Paste from clipboard",
+  插入示例: "Insert example",
+  源代码: "Source code",
+  导入预览: "Open preview",
+  "粘贴 HTML、JSX、TSX 或 Vue 代码": "Paste HTML, JSX, TSX or Vue code",
+  "请按 Ctrl / Cmd + V 粘贴": "Press Ctrl / Cmd + V to paste",
+  "仅提取静态模板，不执行脚本。最大 5 MB。":
+    "Static templates only. Scripts are disabled. Up to 5 MB.",
+  未找到可预览的组件模板: "No static component template found.",
+  "已从 JSX 静态提取预览": "Static preview extracted from JSX",
+  "已从 Vue 静态提取预览": "Static preview extracted from Vue",
+  复制代码: "Copy code",
+  "页面样式变量和 Tailwind 主题已生成。":
+    "Page variables and Tailwind theme generated.",
   随机模式: "Roll mode",
   混合随机: "Mix",
   组件替换: "Components",
@@ -33,16 +62,16 @@ const strings = {
   改动比例: "Amount",
   换一批: "Roll",
   空格: "Space",
-  "松开以导入 HTML": "Drop to open",
+  松开以导入网页或组件: "Drop to open",
   取消: "Cancel",
   知道了: "Got it",
   "如何使用 RollUI": "Using RollUI",
   "离开当前页面？": "Leave this page?",
   "尚未导出的搭配将会丢失。": "Unsaved designs will be lost.",
   继续: "Continue",
-  "请选择一份不超过 5 MB 的非空 HTML 文件":
-    "Choose a nonempty HTML file up to 5 MB.",
-  "请使用 UTF-8 编码的 HTML 文件": "Choose a UTF-8 HTML file.",
+  "请选择不超过 5 MB 的非空 HTML、JSX、TSX 或 Vue 文件":
+    "Choose a nonempty HTML, JSX, TSX or Vue file up to 5 MB.",
+  "请使用 UTF-8 编码的文件": "Choose a UTF-8 file.",
   "页面预览，单击组件锁定": "Preview · Click to lock",
   静态预览: "Static preview",
   未识别到可换装的组件: "No supported components found",
@@ -69,6 +98,8 @@ const strings = {
   下载副本: "Download copy",
   "将下载当前搭配的独立副本，原文件保持不变。\n\n脚本、表单提交和外部资源已停用。请用浏览器打开下载的文件核对效果。":
     "Download a standalone copy. Your original stays intact.\n\nScripts, form submission and external resources are disabled. Check the result in your browser.",
+  组件来源: "Component source",
+  全部来源: "All sources",
   组件分类: "Category",
   随机示例: "Random example",
   打开编辑: "Open in editor",
@@ -90,7 +121,7 @@ const strings = {
   卡片: "Card",
   正文: "Text",
   局部换装: "Component picker",
-  "未找到可替换的按钮、卡片或输入框": "No compatible buttons, cards or fields.",
+  "未找到可换装的组件": "No compatible components found.",
   上一款: "Previous design",
   打开组件库: "Open library",
   下一款: "Next design",
@@ -125,7 +156,7 @@ const strings = {
   下载存档: "Save project",
   打开存档: "Open project",
   "存档包含原始网页和历史记录，仅保存在下载文件中。":
-    "Project files include your original HTML and history. Keep them private.",
+    "Project files include your original source and history. Keep them private.",
   精确码: "Exact",
   通用码: "Portable",
   组件码: "Component",
@@ -204,7 +235,7 @@ export function initLanguage(refresh) {
   }
   function render() {
     document.documentElement.lang = en ? "en" : "zh-CN";
-    document.title = "RollUI 0.8.0 · " + (en ? "Remix your page" : "网页换装");
+    document.title = "RollUI 0.9.0 · " + (en ? "Remix your page" : "网页换装");
     button.textContent = en ? "中文" : "EN";
     button.title = en ? "Switch to Chinese" : "切换为英文";
     for (const update of bindings) update();

@@ -4,7 +4,7 @@ import { utilities, readColors } from "./utilities.js";
 import purify from "dompurify";
 export const policy =
   "default-src 'none'; style-src 'unsafe-inline'; img-src data:; form-action 'none'; base-uri 'none'; frame-src 'none'; object-src 'none'";
-export function clean(html) {
+export function clean(html, component = false) {
   const parsed = parse(html),
     warnings = new Set();
   const classes = new Set(),
@@ -162,9 +162,10 @@ export function clean(html) {
   if (!safe.includes("<head>")) throw Error("无法读取此文件，请选择静态 HTML");
   const fallback = utilities(
     classes,
-    cdn,
+    cdn || component,
     !authored || warnings.has("缺少外部样式"),
     theme,
+    { extended: component },
   );
   if (fallback) warnings.add("已启用离线工具类");
   return {
@@ -185,8 +186,67 @@ export const colors = [
   ["#532515", "#fff0db", "#b73c17", "#fff", "#f1b394"],
   ["#23242b", "#f2f2f0", "#252831", "#fff", "#bdbfca"],
   ["#582341", "#ffebf3", "#a92160", "#fff", "#edabc8"],
+  // Dark Noir
+  ["#fafafa", "#09090b", "#7dd3fc", "#18181b", "#303036"],
+  ["#edf5ff", "#0b1120", "#83aaff", "#161e2e", "#2c3852"],
+  ["#f4f5f7", "#111315", "#ffc25a", "#1c1f23", "#33383d"],
+  ["#e3fff5", "#071411", "#44e0a1", "#11241f", "#254038"],
+  ["#f3efff", "#100d19", "#bb9bff", "#201a30", "#392e50"],
+  ["#fff1f3", "#180e14", "#ff92aa", "#27171f", "#462d38"],
+  // Neo-Brutalism
+  ["#101010", "#ffdf37", "#6340ec", "#fffef7", "#101010"],
+  ["#111213", "#b6a0ff", "#c9ff39", "#ffffff", "#111213"],
+  ["#151218", "#ff9cba", "#2144dc", "#fff9ee", "#151218"],
+  ["#0c1312", "#6cebd6", "#ff693e", "#fffffc", "#0c1312"],
+  // Editorial Paper
+  ["#39271f", "#f5ead8", "#a13b26", "#fffbf1", "#d6bea1"],
+  ["#242f29", "#ede9da", "#1b5949", "#faf8eb", "#c3c4ab"],
+  ["#362725", "#f4e6da", "#75332c", "#fff9f3", "#cfb5a3"],
+  ["#2c2830", "#f9f3e6", "#533965", "#fffdf5", "#d5caba"],
+  // Swiss Minimal
+  ["#101112", "#f6f6f6", "#df2113", "#ffffff", "#d2d2d2"],
+  ["#191919", "#ffffff", "#003de5", "#f7f7f7", "#cdcdcd"],
+  ["#000000", "#ececec", "#007452", "#ffffff", "#bcbcbc"],
+  ["#222222", "#fafafa", "#6126e3", "#ffffff", "#d5d5d5"],
+  // Forest & Earth
+  ["#1c3027", "#e4ebd7", "#326239", "#fafbf1", "#b5c6a2"],
+  ["#342d1c", "#f2e9ce", "#87401d", "#fffcf1", "#caba93"],
+  ["#193833", "#dcece5", "#00635d", "#f4fdfb", "#a1c6bb"],
+  ["#343719", "#ecebd7", "#5c631c", "#fffdf6", "#c4c597"],
+  ["#462e22", "#f6e3d2", "#98391a", "#fff8ef", "#dbb99f"],
+  // Soft Modern
+  ["#24314c", "#e3ebff", "#4046c9", "#fafeff", "#b5c6ed"],
+  ["#433251", "#f7ebfa", "#853e91", "#fffaff", "#dec1e4"],
+  // Retro Risograph
+  ["#222450", "#ffedb6", "#dd3355", "#fff8d9", "#362d66"],
+  ["#163d42", "#cce5d8", "#bf372a", "#fff0d2", "#295556"],
+  ["#422355", "#ffd7b4", "#7634ab", "#fff0d9", "#623573"],
+  ["#102f68", "#e2e6ff", "#e55126", "#fffbe5", "#284578"],
+  ["#542530", "#ffdbcb", "#006564", "#fff1cd", "#733642"],
 ];
-export const palette = () => colors[Math.floor(Math.random() * colors.length)];
+const families = [
+  ...Array(6).fill("glass"),
+  ...Array(6).fill("dark"),
+  ...Array(4).fill("brutal"),
+  ...Array(4).fill("editorial"),
+  ...Array(4).fill("minimal"),
+  ...Array(5).fill("nature"),
+  "glass",
+  "glass",
+  ...Array(5).fill("retro"),
+];
+export const vibes = ["all", ...new Set(families)];
+export function vibeOf(pal) {
+  const i = colors.findIndex((p) => p.every((v, j) => v === pal[j]));
+  return families[i] || "glass";
+}
+export function palette(vibe = "all", previous) {
+  const pool = colors.filter(
+    (p, i) =>
+      (vibe === "all" || vibe === families[i]) && p[0] !== previous?.[0],
+  );
+  return pool[Math.floor(Math.random() * pool.length)];
+}
 const round = ["0", "6px", "14px", "26px", "4px", "18px 3px"];
 export function variant(group, pal, num = Math.floor(Math.random() * 6)) {
   const [ink, paper, accent, white, edge] = pal;

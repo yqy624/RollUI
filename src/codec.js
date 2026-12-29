@@ -1,6 +1,7 @@
-import { colors } from "./engine.js";
+import { colors, vibes } from "./engine.js";
 import { buildStyle, sizes } from "./templates.js";
 import { choices } from "./library.js";
+import { contrast } from "./theme.js";
 import galaxy from "./galaxy.json";
 
 export const modes = ["mix", "visual", "component", "layout"];
@@ -11,6 +12,44 @@ function index(n, size) {
   check(Number.isInteger(n) && n >= 0 && n < size);
   return n;
 }
+function packPalette(pal) {
+  const id = colors.findIndex((p) => p.every((v, i) => v === pal[i]));
+  return id < 0 ? pal.slice() : id;
+}
+function readPalette(p) {
+  if (!Array.isArray(p)) return colors[index(p, colors.length)];
+  check(
+    p.length === 5 &&
+      p.every((c) => typeof c === "string" && /^#[0-9a-f]{6}$/i.test(c)),
+  );
+  check(contrast(p[0], p[1]) >= 4.5 && contrast(p[0], p[3]) >= 4.5);
+  return p.slice();
+}
+export function packTheme(s) {
+  return {
+    stage: s.stage && packPalette(s.stage),
+    vibe: s.vibe,
+    brand: s.brand || undefined,
+    paletteLocked: s.paletteLocked || undefined,
+  };
+}
+export function readTheme(t) {
+  check(t.vibe === undefined || vibes.includes(t.vibe));
+  check(t.paletteLocked === undefined || typeof t.paletteLocked === "boolean");
+  const stage = t.stage == null ? undefined : readPalette(t.stage);
+  check(
+    t.brand === undefined ||
+      (typeof t.brand === "string" &&
+        /^#[0-9a-f]{6}$/i.test(t.brand) &&
+        stage?.[2] === t.brand),
+  );
+  return {
+    stage,
+    vibe: t.vibe,
+    brand: t.brand,
+    paletteLocked: !!t.paletteLocked,
+  };
+}
 export function pack(v) {
   if (!v) return null;
   if (v.local) return [v.source];
@@ -18,7 +57,7 @@ export function pack(v) {
     modes.indexOf(v.mode),
     v.id,
     v.asset,
-    colors.findIndex((p) => p[0] === v.pal[0]),
+    packPalette(v.pal),
     v.num,
     v.source ?? null,
     pack(v.prior),
@@ -46,13 +85,19 @@ export function unpack(g, t, depth = 0) {
     asset,
     num,
     source,
-    pal: colors[index(p, colors.length)],
+    pal: readPalette(p),
     prior: unpack(g, under, depth + 1),
   });
 }
 export function snapshot(s) {
   return {
-    stage: s.stage ? colors.findIndex((p) => p[0] === s.stage[0]) : undefined,
+    ...packTheme(s),
+    pins:
+      s.vibe && s.locks.length
+        ? s.locks.map((i) =>
+            s.pins?.[i] ? [packPalette(s.pins[i].pal), s.pins[i].vibe] : null,
+          )
+        : undefined,
     single: s.single,
     mode: s.mode,
     pct: s.pct,
@@ -69,9 +114,21 @@ export function restore(t, groups) {
       t.values.length === groups.length &&
       t.locks.length <= groups.length,
   );
+  check(
+    t.pins === undefined ||
+      (Array.isArray(t.pins) && t.pins.length === t.locks.length),
+  );
   const values = t.values.map((v, i) => unpack(groups[i], v));
   return {
-    stage: t.stage == null ? undefined : colors[index(t.stage, colors.length)],
+    ...readTheme(t),
+    pins: Object.fromEntries(
+      t.locks.map((i, n) => {
+        const pin = t.pins?.[n];
+        if (pin == null) return [i, null];
+        check(Array.isArray(pin) && pin.length === 2 && vibes.includes(pin[1]));
+        return [i, { pal: readPalette(pin[0]), vibe: pin[1] }];
+      }),
+    ),
     single: t.single,
     mode: t.mode,
     pct: index(t.pct, 101),

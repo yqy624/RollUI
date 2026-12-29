@@ -1,11 +1,12 @@
 import galaxy from "./galaxy.json";
 import { transplant, fullControl } from "./transplant.js";
+import { paintTheme } from "./theme.js";
 import { guard } from "./geometry.js";
 export const unchanged = new WeakSet();
 export const degraded = new WeakMap();
-import { variant, palette, simpleLayout, slots } from "./engine.js";
+import { variant, palette, colors, simpleLayout, slots } from "./engine.js";
 import license from "./assets.txt";
-import { assetFor, skin, license as meraki } from "./library.js";
+import { assetFor, skin, tailwind, license as meraki } from "./library.js";
 export const notices = license + "\n" + meraki;
 const layouts = ["工具栏", "卡片布局", "首屏", "分栏", "标题区", "操作区"];
 export const layoutRole = (role) => layouts.includes(role);
@@ -53,7 +54,10 @@ function draw(key, n) {
   return id;
 }
 export function createPlan(groups, pool, state) {
-  const pal = palette(),
+  const pal =
+      state.paletteLocked || state.brand
+        ? state.stage || state.values.find((v) => v?.pal)?.pal || colors[0]
+        : palette(state.vibe, state.stage),
     options = new Map(),
     mode = state.mode;
   const order = shuffle(pool.slice());
@@ -72,12 +76,17 @@ export function createPlan(groups, pool, state) {
   return order.map((i) => {
     const g = groups[i],
       key = g.role + (state.single ? i : "");
-    if (!options.has(key))
+    if (!options.has(key)) {
+      // Keep a mix of Galaxy and utility sources when cards and buttons coexist.
+      const paired = { 按钮: "卡片", 卡片: "按钮" }[g.role];
+      const galaxyOnly =
+        !state.single && paired && tailwind(options.get(paired)?.source);
       options.set(key, {
         id: draw(key, sizes[g.role] || 6),
         asset: g.role === "按钮" ? draw("galaxy", galaxy.length) : 0,
-        source: assetFor(g.role),
+        source: assetFor(g.role, galaxyOnly),
       });
+    }
     const { id, asset } = options.get(key);
     const num = random(6);
     const prev = state.values[i];
@@ -113,7 +122,7 @@ export function buildStyle(g, v) {
 }
 const identifiers = new WeakMap();
 const undo = new WeakMap();
-export function mount(groups, values, stagePalette) {
+export function mount(groups, values, stagePalette, state) {
   if (!groups.length) return;
   const doc = groups[0].nodes[0].ownerDocument;
   const freeze = doc.createElement("style");
@@ -639,6 +648,7 @@ export function mount(groups, values, stagePalette) {
       const tag = role === "标签",
         link = role === "链接";
       const label = wrap(el, "span", "label", [...el.childNodes], {
+        ...(state?.vibe ? { display: "inline-block" } : {}),
         "min-width": "0",
         "overflow-wrap": "anywhere",
       });
@@ -922,7 +932,30 @@ export function mount(groups, values, stagePalette) {
       });
   }
   doc.head.append(sheet);
-  const check = values.some(Boolean) && guard(doc);
+  const check =
+    (values.some(Boolean) || stagePalette) &&
+    guard(doc, undefined, !state?.vibe);
+  // A lock before the first draw protects the original colors, including
+  // gradients which cannot be represented by a five-color swatch.
+  const originalPaint = new Map();
+  if (state?.paletteLocked && !stagePalette && values.some(Boolean)) {
+    for (const el of [doc.body, ...doc.body.querySelectorAll("*")]) {
+      if (el.namespaceURI !== doc.body.namespaceURI) continue;
+      const st = doc.defaultView.getComputedStyle(el);
+      originalPaint.set(
+        el,
+        Object.fromEntries(
+          [
+            "color",
+            "background-color",
+            "background-image",
+            "border-color",
+            "box-shadow",
+          ].map((key) => [key, st.getPropertyValue(key)]),
+        ),
+      );
+    }
+  }
   groups.forEach((g, i) => {
     const v = values[i];
     for (const el of g.nodes) {
@@ -952,6 +985,10 @@ export function mount(groups, values, stagePalette) {
     const reason = eligible ? check() : "complex";
     if (!reason) return;
     rollback();
+    if (v.local && tailwind(v.source)) {
+      for (const el of g.nodes) unchanged.add(el);
+      return;
+    }
     for (const el of g.nodes) {
       degraded.set(el, reason);
       maintainWidth(el);
@@ -969,11 +1006,40 @@ export function mount(groups, values, stagePalette) {
       for (const el of g.nodes) unchanged.add(el);
     }
   });
+  if (originalPaint.size) {
+    saved.clear();
+    for (const [el, paint] of originalPaint) css(el, paint);
+  }
+  const modern = state?.vibe && stagePalette;
+  if (modern) {
+    saved.clear();
+    paintTheme(
+      doc,
+      groups,
+      state,
+      css,
+      (fn) => {
+        saved.clear();
+        const start = reverse.length,
+          length = sheet.childNodes.length;
+        fn();
+        if (check()) {
+          while (reverse.length > start) reverse.pop()();
+          while (sheet.childNodes.length > length) sheet.lastChild.remove();
+          saved.clear();
+          return false;
+        }
+        saved.clear();
+        return true;
+      },
+      sheet,
+    );
+  }
   const darkStages = new Set();
   const theme = stagePalette
     ? { pal: stagePalette }
     : values.find((v) => v?.pal && ["mix", "visual"].includes(v.mode));
-  if (theme) {
+  if (theme && !modern && !originalPaint.size) {
     const [ink, paper, accent] = theme.pal;
     const view = doc.defaultView;
     for (const stage of [doc.body, ...doc.body.children]) {
@@ -1007,6 +1073,7 @@ export function mount(groups, values, stagePalette) {
   )
     css(doc.body, { "overflow-y": "auto" });
   freeze.remove();
+  if (modern || originalPaint.size) return;
   // Only correct opaque foregrounds over known solid card backgrounds.
   function luminance(value) {
     const rgb = /^rgb\((\d+), (\d+), (\d+)\)$/.exec(value);

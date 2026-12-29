@@ -1,6 +1,6 @@
 import { english, t } from "./i18n.js";
 import { degraded, layoutRole } from "./templates.js";
-import { sourceName } from "./library.js";
+import { sourceName, provider } from "./library.js";
 
 const hex = (s) =>
   s.replace(
@@ -104,7 +104,7 @@ export function recipe(api) {
   const s = api.state(),
     gs = api.groups(),
     en = english(),
-    palettes = new Set(),
+    palettes = new Set(s.stage ? [s.stage.join(" / ")] : []),
     layouts = [],
     details = [];
   const doc = api.doc(),
@@ -128,7 +128,7 @@ export function recipe(api) {
       g.nodes.length;
     const shape = degraded.has(el) ? null : v?.mode === "visual" ? v.prior : v;
     for (const item of [v, v?.prior])
-      if (item?.pal)
+      if (item?.pal && (!s.stage || lock))
         palettes.add(
           item.pal
             .map((hex) =>
@@ -148,7 +148,7 @@ export function recipe(api) {
       shadow?.querySelector("button,a,input") || shadow?.lastElementChild || el;
     const name =
       src != null && shape?.mode !== "visual"
-        ? "Galaxy/" + sourceName(src)
+        ? provider(src) + "/" + sourceName(src)
         : "";
     details.push(
       [
@@ -186,4 +186,62 @@ export function recipe(api) {
       ? "4. Check narrow screens at 390px and desktop at 1440px. Convert measured grid widths to proportional tracks, collapse columns on mobile, verify focus, contrast and overflow."
       : "4. 在 390px 和 1440px 下检查。网格实测宽度转成比例，手机端收为单列，核对焦点、对比度与溢出。",
   ].join("\n");
+}
+
+// Pick a representative visible surface and read the styles actually mounted,
+// including presentation shells inside an open shadow root.
+export function designTokens(api) {
+  const d = api.doc(),
+    view = d.defaultView;
+  const style = (el) => view.getComputedStyle(el);
+  function find(selector) {
+    const node = [...d.querySelectorAll(selector)].find(
+      (el) => el.offsetWidth && el.offsetHeight,
+    );
+    return node?.parentElement.shadowRoot?.lastElementChild || node;
+  }
+  const surface =
+    find("article,.card,.panel,.glass-card,table") ||
+    find("input,button") ||
+    d.body;
+  const action = find("button,.btn,[role=button]") || find("a,h1") || d.body;
+  const bg = (node, fallback) => {
+    for (let el = node; el; el = el.parentElement || el.getRootNode().host) {
+      const color = hex(style(el).backgroundColor);
+      if (color.startsWith("#")) return color;
+    }
+    return fallback;
+  };
+  const ink = hex(style(d.body).color);
+  const paper = bg(d.body, "#ffffff");
+  const palette = api.state().stage || [
+    ink,
+    paper,
+    bg(action, hex(style(action).color)),
+    bg(surface, paper),
+    hex(style(surface).borderTopColor),
+  ];
+  const colors = Object.fromEntries(
+    ["ink", "paper", "accent", "white", "edge"].map((k, i) => [k, palette[i]]),
+  );
+  const css = {
+    ...colors,
+    radius: style(surface).borderRadius,
+    shadow: hex(style(surface).boxShadow),
+    font: style(d.body).fontFamily,
+    "font-heading": style(find("h1,h2") || d.body).fontFamily,
+  };
+  const declarations = Object.entries(css)
+    .filter(([, v]) => !/[;{}<>\\]/.test(v))
+    .map(([key, value]) => "  --rui-" + key + ": " + value + ";")
+    .join("\n");
+  const config = Object.entries(colors)
+    .map(([key, value]) => "        " + key + ": " + JSON.stringify(value))
+    .join(",\n");
+  return [
+    ":root {\n" + declarations + "\n}",
+    "/* tailwind.config.js */\nmodule.exports = {\n  theme: {\n    extend: {\n      colors: {\n" +
+      config +
+      "\n      }\n    }\n  }\n};",
+  ];
 }
