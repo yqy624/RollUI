@@ -1,5 +1,5 @@
 {
-  "name": "rollui",
+  "name": "rollui-cli",
   "description": "Zero-token offline UI & layout remixer for React, Vue, and HTML folders — roll 2x2 variations across 36 palettes & 4,624 MIT components, export TSX, Vue, DESIGN.md & Tailwind tokens.",
   "keywords": [
     "ui",
@@ -45,6 +45,7 @@
   "version": "1.0.0",
   "license": "MIT",
   "bin": {
+    "rollui-cli": "bin/rollui.cjs",
     "rollui": "bin/rollui.cjs"
   },
   "publishConfig": {

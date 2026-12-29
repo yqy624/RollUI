@@ -15,8 +15,8 @@ RollUI 是一款离线网页改款工具。保留导航，试试不同的卡片�
 - **四宫格**同时展示 2×2 套独立预览，按空格重抽。可以直接收藏，也可选中一套回到单页精修。
 - 视口支持桌面、平板（768px）和手机（390px）。**微调**可单独指定字体、圆角和间距，每项均可恢复跟随方案，参数随精确搭配码和存档保存。
 - **导出**默认下载静态 HTML。React TSX 和 Vue 3 单文件组件会展平移植组件并限定样式范围。DESIGN.md 包含实测栅格、对比度与锁定项。1600×1000 PNG 海报用色块展示前后布局，不复制页面正文。
-- 安装或发布后可运行 `npx rollui your-component.tsx`。源码目录可直接执行 `node bin/rollui.cjs tests/team.tsx --port 0 --no-open`。CLI 无运行时依赖，仅监听本机，按 Ctrl+C 停止。首次安装若无缓存需要访问 npm 仓库。
-- 拖入整个前端文件夹，点击「选择文件夹」，或运行 `npx rollui ./your-project`。点击顶栏文件名切换页面。离线拼装本地 CSS、图片和相对路径子组件，不执行项目脚本。文件夹最多读取 300 个文件，单个不超过 2 MB，合计不超过 15 MB。
+- 直接运行 `npx rollui-cli your-component.tsx`（或 `npm i -g rollui-cli` 全局安装后使用 `rollui` 命令）。源码目录可直接执行 `node bin/rollui.cjs tests/team.tsx --port 0 --no-open`。CLI 无运行时依赖，仅监听本机，按 Ctrl+C 停止。首次安装若无缓存需要访问 npm 仓库。
+- 拖入整个前端文件夹，点击「选择文件夹」，或运行 `npx rollui-cli ./your-project`。点击顶栏文件名切换页面。离线拼装本地 CSS、图片和相对路径子组件，不执行项目脚本。文件夹最多读取 300 个文件，单个不超过 2 MB，合计不超过 15 MB。
 
 ## 编辑器基础
 

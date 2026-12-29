@@ -15,8 +15,8 @@ RollUI is an offline design playground for an existing page. Keep the nav, shuff
 - Open **4-Up** to compare four sandboxed variations in a 2×2 grid. Press Space for another draw. Favorite a candidate or pick one to continue in the single-page editor.
 - Switch between desktop, tablet (768px) and mobile (390px). **Tune** sets font, radius and density independently. Each override supports Auto and travels with project files and exact codes.
 - **Export** defaults to static HTML. React TSX and Vue 3 SFC flatten presentation shells into scoped markup. DESIGN.md reports measured tracks, contrast and locked groups. The 1600×1000 PNG poster compares both layouts without copying page text.
-- Run `npx rollui your-component.tsx` with the installed or published package. From source use `node bin/rollui.cjs tests/team.tsx --port 0 --no-open`. The CLI serves the bundled editor on loopback with no runtime dependencies. Stop it with Ctrl+C. The first npm installation needs registry access unless cached.
-- Drop a whole frontend folder, click **Choose folder**, or run `npx rollui ./your-project`. Switch pages from the filename menu. RollUI resolves local CSS, images and relative components offline without running project scripts. Folder limits are 300 files, 2 MB each and 15 MB total.
+- Run `npx rollui-cli your-component.tsx` from npm (or install globally via `npm i -g rollui-cli` to use `rollui`). From source use `node bin/rollui.cjs tests/team.tsx --port 0 --no-open`. The CLI serves the bundled editor on loopback with no runtime dependencies. Stop it with Ctrl+C. The first npm installation needs registry access unless cached.
+- Drop a whole frontend folder, click **Choose folder**, or run `npx rollui-cli ./your-project`. Switch pages from the filename menu. RollUI resolves local CSS, images and relative components offline without running project scripts. Folder limits are 300 files, 2 MB each and 15 MB total.
 
 ## Editor basics
 

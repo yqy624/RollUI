@@ -4,7 +4,7 @@ const http = require("node:http"),
   path = require("node:path"),
   { spawn } = require("node:child_process");
 const usage =
-  "Usage / 用法: npx rollui [file|folder] [--port 0] [--no-open]\nLocal preview / 本地预览 HTML, JSX, TSX, Vue (≤5 MB)\n--version  --help";
+  "Usage / 用法: npx rollui-cli [file|folder] [--port 0] [--no-open]\nLocal preview / 本地预览 HTML, JSX, TSX, Vue (≤5 MB)\n--version  --help";
 const { ignored, priority, collect, page: pageType } = require("./project.cjs");
 async function directory(root) {
   const items = [];

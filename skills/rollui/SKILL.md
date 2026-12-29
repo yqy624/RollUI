@@ -14,7 +14,7 @@ When a user asks to explore multiple visual styles, mirror/stack layouts, test D
 1. **Open the existing frontend folder or single component directly**:
    - **Local CLI (fastest for React / Vue / Vite / HTML repos)**:
      ```bash
-     npx rollui ./path/to/frontend-or-component.tsx
+     npx rollui-cli ./path/to/frontend-or-component.tsx
      ```
    - **Zero-install browser build**: Open `https://yqy624.github.io/RollUI/` (or `RollUI-v1.0.0-standalone.html` offline) and **drag the entire frontend folder** (or choose `.html`, `.jsx`, `.tsx`, `.vue`, or paste via `</>`). RollUI automatically skips `node_modules`/`dist`/empty Vite shells, stitches local `.css`, `.svg`/images, sibling components, and `tailwind.config` tokens in memory without `eval`, and lists all discovered pages in the top-left file switcher.
 2. **Explore & Fine-Tune**:
