@@ -27,6 +27,9 @@ function readPalette(p) {
 }
 export function packTheme(s) {
   return {
+    font: s.font,
+    radius: s.radius,
+    density: s.density,
     stage: s.stage && packPalette(s.stage),
     vibe: s.vibe,
     brand: s.brand || undefined,
@@ -34,6 +37,9 @@ export function packTheme(s) {
   };
 }
 export function readTheme(t) {
+  if (t.font !== undefined) index(t.font, 6);
+  check([undefined, 0, 8, 16, 24].includes(t.radius));
+  check([undefined, "compact", "balanced", "airy"].includes(t.density));
   check(t.vibe === undefined || vibes.includes(t.vibe));
   check(t.paletteLocked === undefined || typeof t.paletteLocked === "boolean");
   const stage = t.stage == null ? undefined : readPalette(t.stage);
@@ -44,6 +50,9 @@ export function readTheme(t) {
         stage?.[2] === t.brand),
   );
   return {
+    font: t.font,
+    radius: t.radius,
+    density: t.density,
     stage,
     vibe: t.vibe,
     brand: t.brand,

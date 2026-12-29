@@ -1,3 +1,16 @@
+import {
+  createElement,
+  Monitor,
+  Tablet,
+  Smartphone,
+  Grid2X2,
+  SlidersHorizontal,
+  Heart,
+} from "lucide";
+import { designTokens } from "./recipe.js";
+import { fonts } from "./theme.js";
+import { vibes, vibeOf } from "./engine.js";
+import { exportPage } from "./delivery.js";
 import { t, english, initLanguage } from "./i18n.js";
 import { ready } from "./library.js";
 import { brandPalette } from "./theme.js";
@@ -15,7 +28,7 @@ import {
 } from "./templates.js";
 import { examples } from "./examples.js";
 import { studio } from "./studio.js";
-import { serialize } from "./transplant.js";
+
 import { picker } from "./picker.js";
 import { choices } from "./library.js";
 import { setupLibrary } from "./library.js";
@@ -110,7 +123,12 @@ const active = () => document.body.classList.contains("edit");
 function leave(fn) {
   if (
     active() &&
-    (state?.stage || state?.values.some(Boolean) || state?.locks.length)
+    (state?.font != null ||
+      state?.radius != null ||
+      state?.density ||
+      state?.stage ||
+      state?.values.some(Boolean) ||
+      state?.locks.length)
   )
     ask("离开当前页面？", "尚未导出的搭配将会丢失。", "继续", fn);
   else fn();
@@ -118,6 +136,8 @@ function leave(fn) {
 $("home").onclick = () =>
   leave(() => {
     revision++;
+    folder = null;
+    singleView();
     archive.hide();
     tools.clear();
     $("toast").hidden = true;
@@ -130,7 +150,62 @@ $("home").onclick = () =>
     currentFrame = null;
     history = [];
   });
-$("drop").onclick = $("change").onclick = () => $("picker").click();
+import { readFolder, pages, assemble } from "./folder.js";
+let folder;
+const menu = $("projectMenu");
+$("drop").onclick = () => $("picker").click();
+$("chooseFolder").onclick = (e) => {
+  e.stopPropagation();
+  $("folderPicker").click();
+};
+$("folderPicker").onchange = (e) => {
+  const files = Array.from(e.target.files);
+  e.target.value = "";
+  if (files.length) loadFolder(files);
+};
+async function loadFolder(files, entries) {
+  try {
+    startFolder(await readFolder(files, entries));
+  } catch {
+    message("未找到可预览的页面");
+  }
+}
+function startFolder(files) {
+  const paths = pages(files);
+  if (!paths.length) return message("未找到可预览的页面");
+  switchPage({ files: new Map(files), paths }, paths[0]);
+}
+function switchPage(group, path) {
+  leave(() => openPage(group.files.get(path), path, null, null, null, group));
+}
+$("change").onclick = () => {
+  if (!folder) return $("picker").click();
+  if (menu.matches(":popover-open")) return menu.hidePopover();
+  const list = document.createElement("section");
+  menu.replaceChildren(list);
+  function button(parent, text, click) {
+    const b = document.createElement("button");
+    b.textContent = text;
+    b.onclick = () => {
+      menu.hidePopover();
+      click();
+    };
+    parent.append(b);
+    return b;
+  }
+  for (const path of folder.paths) {
+    const b = button(list, path, () => switchPage(folder, path));
+    if (path === file) b.setAttribute("aria-current", "page");
+  }
+  button(menu, t("更换文件…"), () => $("picker").click());
+  button(menu, t("更换文件夹…"), () => $("folderPicker").click());
+  const rect = $("change").getBoundingClientRect();
+  menu.style.top = rect.bottom + "px";
+  menu.showPopover();
+  menu.style.left =
+    Math.max(4, Math.min(rect.left, innerWidth - menu.offsetWidth - 6)) + "px";
+  menu.querySelector("[aria-current]")?.focus();
+};
 const paste = $("pasteDialog");
 const sourceCode = $("sourceCode");
 const fileError = "请选择不超过 5 MB 的非空 HTML、JSX、TSX 或 Vue 文件";
@@ -201,23 +276,33 @@ window.ondragleave = (e) => {
 window.ondrop = (e) => {
   e.preventDefault();
   $("drag").hidden = true;
-  if (!document.querySelector("dialog[open]"))
-    importFile(e.dataTransfer.files[0]);
+  if (document.querySelector("dialog[open]")) return;
+  const { items, files } = e.dataTransfer;
+  const entries = Array.from(items || [], (i) => i.webkitGetAsEntry?.()).filter(
+    Boolean,
+  );
+  if (entries.some((e) => e.isDirectory) || files.length > 1)
+    loadFolder([...files], entries);
+  else importFile(files[0]);
 };
 setupLibrary(openPage, frame, icon);
-function prepare(raw, name) {
-  const { html, warning } = convert(raw, name);
-  const result = clean(html, !!warning);
+function prepare(raw, name, group) {
+  const resources = group && assemble(group.files, name);
+  const { html, warning } = resources || convert(raw, name);
+  const result = clean(html, !!warning, resources);
   if (warning) result.warnings.unshift(warning);
   return result;
 }
-function openPage(raw, name, project, linkCode, result) {
+function openPage(raw, name, project, linkCode, result, group) {
   tools.clear();
   try {
-    result ??= prepare(raw, name);
+    result ??= prepare(raw, name, group);
+    folder = group;
   } catch (e) {
     return message(e.message);
   }
+  singleView();
+  setDevice(0);
   const id = ++revision,
     f = frame();
   archive.hide();
@@ -317,8 +402,7 @@ function openPage(raw, name, project, linkCode, result) {
       cancelAnimationFrame(resizeFrame);
       resizeFrame = requestAnimationFrame(() => {
         if (currentFrame !== f || !state) return;
-        if (!compare && (state.stage || state.values.some(Boolean)))
-          paint(groups, state.values, state.stage, state);
+        if (!compare) paint(groups, state.values, state.stage, state);
         schedule();
       });
     });
@@ -480,6 +564,7 @@ const archive = studio({
   },
   load: (p) => leave(() => openPage(p.raw, p.name, p)),
   restore(next, record = true, initial = false) {
+    singleView();
     if (!initial) save();
     state = next;
     groups = state.single ? splitGroups() : grouped;
@@ -621,19 +706,22 @@ $("mode").onchange = (e) => {
   update();
   if (!eligible().length) message("当前模式没有可重组的区域，请换个模式或解锁");
 };
-function render() {
-  const { base, items } = state.plan;
-  state.values = base.slice();
-  state.stage = state.plan.stage;
+function applyPlan(next) {
+  const { base, items } = next.plan;
+  next.values = base.slice();
+  next.stage = next.plan.stage;
   if (
-    !state.paletteLocked &&
-    !state.brand &&
+    !next.paletteLocked &&
+    !next.brand &&
     amount(items.length) &&
-    ["mix", "visual"].includes(state.mode)
+    ["mix", "visual"].includes(next.mode)
   )
-    state.stage = items[0][1].pal;
+    next.stage = items[0][1].pal;
   for (const [i, style] of items.slice(0, amount(items.length)))
-    state.values[i] = style;
+    next.values[i] = style;
+}
+function render() {
+  applyPlan(state);
   update();
 }
 function update(record = true) {
@@ -703,10 +791,12 @@ function update(record = true) {
   $("export").disabled = !groups.length;
   schedule();
   if (!$("list").hidden) showLocks();
+  if (!$("quad").hidden) drawQuad();
   if (record && !moving && !picking && state) archive.record();
 }
 function roll() {
   if (!state || $("roll").disabled) return;
+  if (!$("quad").hidden) return drawQuad();
   hover = -1;
   save();
   plan();
@@ -719,6 +809,11 @@ $("range").oninput = (e) => {
   if (!moving) save();
   moving = true;
   state.pct = +e.target.value;
+  if (!$("quad").hidden) {
+    state.plan = null;
+    update(false);
+    return;
+  }
   if (state.pct) plan(true);
   else if (!state.plan)
     state.plan = { stage: state.stage, base: state.values.slice(), items: [] };
@@ -822,32 +917,239 @@ function keys(e) {
   if (e.key === "Escape") $("list").hidden = true;
 }
 document.addEventListener("keydown", keys);
+
+const board = $("quad");
+const devices = [
+  ["桌面", Monitor, 0],
+  ["平板", Tablet, 768],
+  ["手机", Smartphone, 390],
+];
+function setDevice(index) {
+  $("viewport").style.width = index ? devices[index][2] + "px" : "100%";
+  [...$("devices").children].forEach((b, i) =>
+    b.setAttribute("aria-pressed", index === i),
+  );
+}
+function labels() {
+  devices.forEach(([label, image, width], i) => {
+    const b = $("devices").children[i] || document.createElement("button");
+    b.title = t(label) + " " + (width ? width + "px" : "100%");
+    b.setAttribute("aria-label", b.title);
+    b.replaceChildren(createElement(image), width || "100%");
+    b.onclick = () => setDevice(i);
+    if (!b.parentNode) $("devices").append(b);
+  });
+  $("quadToggle").replaceChildren(
+    createElement(Grid2X2),
+    t(board.hidden ? "四宫格" : "单页"),
+  );
+  $("quadToggle").setAttribute("aria-pressed", !board.hidden);
+  $("tuneBtn").replaceChildren(createElement(SlidersHorizontal), t("微调"));
+}
+const fit = new ResizeObserver((entries) => {
+  for (const { target, contentRect: r } of entries) {
+    const f = target.firstChild;
+    if (!f || !r.width) continue;
+    const scale = r.width / parseFloat(f.style.width);
+    f.style.transform = "scale(" + scale + ")";
+    f.style.height = Math.ceil(r.height / scale) + "px";
+  }
+});
+function singleView() {
+  fit.disconnect();
+  board.replaceChildren();
+  board.hidden = true;
+  $("stage").classList.remove("multi");
+  labels();
+}
+function originalPalette() {
+  const colors = designTokens({ state: () => state, doc: () => doc })[0].match(
+    /#[0-9a-f]{6}/gi,
+  );
+  return colors?.length >= 5
+    ? colors.slice(0, 5)
+    : ["#222222", "#ffffff", "#aaaaaa", "#eeeeee", "#666666"];
+}
+function drawQuad() {
+  fit.disconnect();
+  board.replaceChildren();
+  const pool = eligible(),
+    families = vibes.slice(1),
+    seen = new Set();
+  for (const letter of "ABCD") {
+    const next = structuredClone(state);
+    if (amount(pool.length)) {
+      if (next.vibe === "all" || !next.vibe)
+        next.vibe = families.splice(
+          Math.floor(Math.random() * families.length),
+          1,
+        )[0];
+      for (let attempt = 0; attempt < 16; attempt++) {
+        next.plan = {
+          base: state.values.slice(),
+          stage: state.stage,
+          items: createPlan(groups, pool, { ...state, vibe: next.vibe }),
+        };
+        applyPlan(next);
+        const key = JSON.stringify(next.values);
+        if (!seen.has(key)) {
+          seen.add(key);
+          break;
+        }
+      }
+    }
+    const card = document.createElement("section"),
+      bar = document.createElement("div"),
+      box = document.createElement("div");
+    board.append(card);
+    card.append(bar, box);
+    const pal =
+      next.paletteLocked && !next.stage
+        ? originalPalette()
+        : next.stage ||
+          next.values.find((v) => v?.pal)?.pal ||
+          originalPalette();
+    const name = next.vibe && next.vibe !== "all" ? next.vibe : vibeOf(pal);
+    const title = document.createElement("strong");
+    title.textContent =
+      letter +
+      "  " +
+      $("vibe").querySelector('[value="' + name + '"]').textContent;
+    bar.append(title);
+    for (const color of pal) {
+      const chip = document.createElement("i");
+      chip.style.background = color;
+      bar.append(chip);
+    }
+    const star = document.createElement("button"),
+      pick = document.createElement("button");
+    star.title = t("收藏");
+    star.setAttribute("aria-label", star.title);
+    star.append(createElement(Heart));
+    star.onclick = () => {
+      archive.favoriteCandidate(next);
+      star.setAttribute("aria-pressed", "true");
+      star.blur();
+    };
+    pick.textContent = t("选这套精修");
+    pick.className = "pick";
+    pick.onclick = () => {
+      save();
+      state = next;
+      singleView();
+      update();
+    };
+    bar.append(star, pick);
+    archive.previewCard(
+      box,
+      next,
+      Math.max(960, ($("stage").clientWidth * 0.96) | 0),
+    );
+    fit.observe(box);
+  }
+}
+$("quadToggle").onclick = () => {
+  if (!state) return;
+  $("quadToggle").blur();
+  if (!board.hidden) return singleView();
+  archive.hide();
+  tools.clear();
+  if (compare) update(false);
+  board.hidden = false;
+  $("stage").classList.add("multi");
+  labels();
+  drawQuad();
+};
+$("tuneBtn").onclick = () => {
+  if (!state) return;
+  tools.clear();
+  if (compare) update(false);
+  ask("微调", "", "完成");
+  let saved = false;
+  for (const [key, title, values] of [
+    ["font", "字体", fonts],
+    ["radius", "圆角", [0, 8, 16, 24]],
+    ["density", "间距", ["紧凑", "标准", "舒展"]],
+  ]) {
+    const label = document.createElement("label"),
+      select = document.createElement("select");
+    select.id = key;
+    select.add(new Option(t("跟随方案"), ""));
+    values.forEach((v, i) => {
+      const option = new Option(
+        key === "font"
+          ? v.split(",")[0].replaceAll('"', "")
+          : key === "density"
+            ? t(v)
+            : v + "px",
+        key === "density"
+          ? ["compact", "balanced", "airy"][i]
+          : key === "font"
+            ? i
+            : v,
+      );
+      if (key === "font") option.style.fontFamily = v;
+      select.add(option);
+    });
+    select.value = state[key] ?? "";
+    select.onchange = () => {
+      if (!saved) save();
+      saved = true;
+      state[key] =
+        select.value === ""
+          ? undefined
+          : key === "density"
+            ? select.value
+            : +select.value;
+      update();
+    };
+    label.append(t(title), select);
+    $("content").append(label);
+  }
+};
 $("export").onclick = () => {
   if (!state) return;
-  ask(
-    "导出静态 HTML",
-    "将下载当前搭配的独立副本，原文件保持不变。\n\n脚本、表单提交和外部资源已停用。请用浏览器打开下载的文件核对效果。",
-    "下载副本",
-    () => {
-      paint(groups, state.values, state.stage, state);
-      const out =
-        "<!doctype html>\n" +
-        serialize(doc) +
-        "\n<!-- " +
-        notices.replaceAll("--", "- -") +
-        " -->";
-      if (compare) paint(groups, []);
-      const a = document.createElement("a");
-      a.download = file.replace(/\.(html?|[jt]sx|vue)$/i, "") + ".rollui.html";
-      a.href = URL.createObjectURL(
-        new Blob([out], { type: "text/html;charset=utf-8" }),
+  tools.clear();
+  const formats = [
+    ["html", t("静态网页") + " (.rollui.html)"],
+    ["tsx", "React (.rollui.tsx)"],
+    ["vue", "Vue 3 (.rollui.vue)"],
+    ["md", t("设计规范") + " (DESIGN.md)"],
+    ["png", t("对比分享海报") + " (.rollui-card.png)"],
+  ];
+  const list = document.createElement("div");
+  list.id = "formats";
+  ask("导出", "", "下载副本", () => {
+    paint(groups, state.values, state.stage, state);
+    try {
+      exportPage(
+        list.querySelector(":checked").value,
+        file,
+        doc,
+        state,
+        groups,
+        notices,
+        paint,
       );
-      a.click();
-      setTimeout(() => URL.revokeObjectURL(a.href), 30000);
-    },
-  );
+    } finally {
+      if (compare) paint(groups, []);
+    }
+  });
+  formats.forEach(([key, name], i) => {
+    const label = document.createElement("label"),
+      input = document.createElement("input");
+    input.type = "radio";
+    input.name = "format";
+    input.value = key;
+    input.checked = !i;
+    label.append(input, name);
+    list.append(label);
+  });
+  $("content").append(list);
 };
+labels();
 initLanguage(() => {
+  labels();
   $("toast").hidden = true;
   if (active() && state) {
     currentFrame.title = t("页面预览，单击组件锁定");
@@ -877,4 +1179,10 @@ function loadPreview() {
   leave(() => openPage(html, name + ".html", null, code));
 }
 window.addEventListener("hashchange", loadPreview);
-loadPreview();
+const boot = $("boot");
+if (boot) {
+  const { raw, name, files } = JSON.parse(boot.textContent);
+  boot.remove();
+  if (files) startFolder(files);
+  else openPage(raw, name);
+} else loadPreview();

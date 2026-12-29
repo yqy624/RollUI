@@ -1,4 +1,4 @@
-# RollUI 0.9.0
+# RollUI 1.0.0
 
 [简体中文](README_ZH.md) · [**Live Demo (GitHub Pages)**](https://yqy624.github.io/RollUI/) · [Mirror (Global)](https://yquiety.go.altare.global/rollui/) · [Mirror (CN)](https://yqy666.online/rollui/) · [Single-file download](https://github.com/yqy624/RollUI/releases/latest) · [MIT](LICENSE)
 
@@ -10,7 +10,15 @@ RollUI is an offline design playground for an existing page. Keep the nav, shuff
 
 ![RollUI editor showing a redesigned product page and its visual history](cover.png)
 
-## New in 0.9.0
+## New in 1.0.0
+
+- Open **4-Up** to compare four sandboxed variations in a 2×2 grid. Press Space for another draw. Favorite a candidate or pick one to continue in the single-page editor.
+- Switch between desktop, tablet (768px) and mobile (390px). **Tune** sets font, radius and density independently. Each override supports Auto and travels with project files and exact codes.
+- **Export** defaults to static HTML. React TSX and Vue 3 SFC flatten presentation shells into scoped markup. DESIGN.md reports measured tracks, contrast and locked groups. The 1600×1000 PNG poster compares both layouts without copying page text.
+- Run `npx rollui your-component.tsx` with the installed or published package. From source use `node bin/rollui.cjs tests/team.tsx --port 0 --no-open`. The CLI serves the bundled editor on loopback with no runtime dependencies. Stop it with Ctrl+C. The first npm installation needs registry access unless cached.
+- Drop a whole frontend folder, click **Choose folder**, or run `npx rollui ./your-project`. Switch pages from the filename menu. RollUI resolves local CSS, images and relative components offline without running project scripts. Folder limits are 300 files, 2 MB each and 15 MB total.
+
+## Editor basics
 
 - Choose from **36 palettes** and six offline font stacks. The **All styles** filter draws from Dark Noir, Neo-Brutalism, Editorial Paper, Swiss Minimal, Soft Modern, Forest & Earth and Retro Risograph. Lock the palette to keep the background while rolling. Pick a brand color to derive a five-color palette, or clear it to return to presets.
 - Drop or paste **HTML, JSX, TSX or Vue** on the home screen or in the editor. Static extraction keeps common attributes, literal styles, the primary Vue branch and a representative list item. Expressions become labels. Scripts, component imports, runtime data and event handlers never run.
@@ -18,7 +26,7 @@ RollUI is an offline design playground for an existing page. Keep the nav, shuff
 
 ## Layout safeguards
 
-RollUI 0.9.0 preserves wide form controls and positioned icons, reads literal hex colors from Tailwind configuration without executing scripts, and coordinates full-page backgrounds with the selected palette. Run `npm run test:real` with `ROLLUI_LOGIN_HTML` pointing to the external Botanical login fixture. That file is not redistributed.
+RollUI 1.0.0 preserves wide form controls and positioned icons, reads literal hex colors from Tailwind configuration without executing scripts, and coordinates full-page backgrounds with the selected palette. Run `npm run test:real` with `ROLLUI_LOGIN_HTML` pointing to the external Botanical login fixture. That file is not redistributed.
 
 RollUI can mirror panels, stack a sign-in card below an introduction, and rearrange feature grids while keeping form fields in order. It maps 100 Material icon names to offline Lucide SVGs. Unknown names use a circle.
 

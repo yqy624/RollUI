@@ -4,13 +4,14 @@ import { utilities, readColors } from "./utilities.js";
 import purify from "dompurify";
 export const policy =
   "default-src 'none'; style-src 'unsafe-inline'; img-src data:; form-action 'none'; base-uri 'none'; frame-src 'none'; object-src 'none'";
-export function clean(html, component = false) {
+export function clean(html, component = false, resources) {
   const parsed = parse(html),
     warnings = new Set();
   const classes = new Set(),
     theme = new Map();
   let cdn = false,
     authored = false;
+  for (const config of resources?.configs || []) readColors(config, theme);
   let count = 0;
   function walk(parent, depth) {
     if (depth > 120) throw Error("页面嵌套过深，请精简后重试");
@@ -18,6 +19,39 @@ export function clean(html, component = false) {
       if (!el.tagName) return el.nodeName === "#text";
       if (++count > 5000) throw Error("页面超过 5000 个元素，请先拆分文件");
       let tag = el.tagName;
+      if (resources) {
+        const attr = (k) => el.attrs.find((a) => a.name === k);
+        if (tag === "head" && resources.styles.length) {
+          const style = {
+            nodeName: "style",
+            tagName: "style",
+            attrs: [],
+            namespaceURI: el.namespaceURI,
+            parentNode: el,
+            childNodes: [],
+          };
+          style.childNodes.push({
+            nodeName: "#text",
+            parentNode: style,
+            value: resources.styles.join("\n"),
+          });
+          el.childNodes.unshift(style);
+        }
+        if (tag === "link" && /stylesheet/i.test(attr("rel")?.value)) {
+          const value = resources.link(attr("href")?.value);
+          if (value != null) {
+            el.tagName = el.nodeName = tag = "style";
+            el.attrs = el.attrs.filter((a) => a.name === "media");
+            el.childNodes = [{ nodeName: "#text", parentNode: el, value }];
+          }
+        } else if (tag === "style" && !component)
+          for (const n of el.childNodes) n.value = resources.css(n.value);
+        if (attr("style"))
+          attr("style").value = resources.css(attr("style").value);
+        if (tag === "img" && attr("src"))
+          attr("src").value =
+            resources.image(attr("src").value) || attr("src").value;
+      }
       if (tag === "script") {
         const source = el.childNodes.map((n) => n.value).join("");
         if (
@@ -110,7 +144,9 @@ export function clean(html, component = false) {
         if (a.name === "src") {
           if (
             tag === "img" &&
-            /^data:image\/(png|jpeg|gif|webp|avif);base64,/i.test(a.value)
+            /^data:image\/(png|jpeg|gif|webp|avif|svg\+xml);base64,/i.test(
+              a.value,
+            )
           )
             return true;
           warnings.add("外部图片未载入");
@@ -133,6 +169,9 @@ export function clean(html, component = false) {
     });
   }
   walk(parsed, 0);
+  const icons = warnings.has("缺少外部样式")
+    ? '<style>:where(svg[viewBox]:not([width],[height],[style*="width"],[style*="height"])){max-width:48px;max-height:48px}</style>'
+    : "";
   const safe = purify.sanitize(serialize(parsed), {
     WHOLE_DOCUMENT: true,
     FORBID_TAGS: [
@@ -174,7 +213,7 @@ export function clean(html, component = false) {
       safe.replace(
         "<head>",
         () =>
-          `<head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="${policy}"><meta name="viewport" content="width=device-width,initial-scale=1">${fallback}`,
+          `<head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="${policy}"><meta name="viewport" content="width=device-width,initial-scale=1">${fallback}${icons}`,
       ),
     warnings: [...warnings],
   };

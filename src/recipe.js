@@ -171,6 +171,7 @@ export function recipe(api) {
     en
       ? "1. Design tokens · ink / surface / accent / white / edge"
       : "1. 设计变量 · 文字 / 底色 / 强调色 / 白色 / 边线",
+    designTokens(api)[0],
     ...([...palettes].length
       ? [...palettes]
       : [spec(doc.body, ["color", "background-color"])]),
@@ -226,7 +227,12 @@ export function designTokens(api) {
   );
   const css = {
     ...colors,
-    radius: style(surface).borderRadius,
+    density: api.state().density || "auto",
+    space: style(d.documentElement).getPropertyValue("--rui-space") || "normal",
+    radius:
+      api.state().radius != null
+        ? api.state().radius + "px"
+        : style(surface).borderRadius,
     shadow: hex(style(surface).boxShadow),
     font: style(d.body).fontFamily,
     "font-heading": style(find("h1,h2") || d.body).fontFamily,

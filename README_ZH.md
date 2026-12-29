@@ -1,4 +1,4 @@
-# RollUI 0.9.0
+# RollUI 1.0.0
 
 [English](README.md) · [**在线免安装体验 (国内极速)**](https://yqy666.online/rollui/) · [GitHub Pages 在线版](https://yqy624.github.io/RollUI/) · [海外镜像](https://yquiety.go.altare.global/rollui/) · [单文件离线版下载](https://github.com/yqy624/RollUI/releases/latest) · [MIT 许可](LICENSE)
 
@@ -10,7 +10,15 @@ RollUI 是一款离线网页改款工具。保留导航，试试不同的卡片�
 
 ![RollUI 实际界面，展示产品页首屏和历史胶片](cover.png)
 
-## 0.9.0 新特性
+## 1.0.0 新特性
+
+- **四宫格**同时展示 2×2 套独立预览，按空格重抽。可以直接收藏，也可选中一套回到单页精修。
+- 视口支持桌面、平板（768px）和手机（390px）。**微调**可单独指定字体、圆角和间距，每项均可恢复跟随方案，参数随精确搭配码和存档保存。
+- **导出**默认下载静态 HTML。React TSX 和 Vue 3 单文件组件会展平移植组件并限定样式范围。DESIGN.md 包含实测栅格、对比度与锁定项。1600×1000 PNG 海报用色块展示前后布局，不复制页面正文。
+- 安装或发布后可运行 `npx rollui your-component.tsx`。源码目录可直接执行 `node bin/rollui.cjs tests/team.tsx --port 0 --no-open`。CLI 无运行时依赖，仅监听本机，按 Ctrl+C 停止。首次安装若无缓存需要访问 npm 仓库。
+- 拖入整个前端文件夹，点击「选择文件夹」，或运行 `npx rollui ./your-project`。点击顶栏文件名切换页面。离线拼装本地 CSS、图片和相对路径子组件，不执行项目脚本。文件夹最多读取 300 个文件，单个不超过 2 MB，合计不超过 15 MB。
+
+## 编辑器基础
 
 - **36 套色板、6 套离线字体、8 个筛选选项**。可选全部风格、极夜暗黑、新粗野主义、暖纸杂志、瑞士极简、柔和现代、森林大地、复古胶片。锁定配色后抽卡保留舞台背景。指定品牌主色可实时生成五色组，清除后恢复预设色板。
 - 首页与编辑器均可拖入或粘贴 **HTML、JSX、TSX 和 Vue**。静态提取常见属性、字面量样式、Vue 主分支和列表样例，用字段名代替动态表达式。不执行脚本、组件依赖和事件处理函数，也不加载运行时数据。
@@ -18,7 +26,7 @@ RollUI 是一款离线网页改款工具。保留导航，试试不同的卡片�
 
 ## 导入与布局保护
 
-RollUI 0.9.0 保留满宽控件和内嵌定位图标，静态提取 Tailwind 配置中的十六进制色值，按本轮色板同步全屏背景。`npm run test:real` 使用环境变量 `ROLLUI_LOGIN_HTML` 指定的 Botanical 登录页，外部页面不随源码包分发。
+RollUI 1.0.0 保留满宽控件和内嵌定位图标，静态提取 Tailwind 配置中的十六进制色值，按本轮色板同步全屏背景。`npm run test:real` 使用环境变量 `ROLLUI_LOGIN_HTML` 指定的 Botanical 登录页，外部页面不随源码包分发。
 
 支持主栏镜像、分屏、居中堆叠和特性卡片重排，保留表单字段顺序。100 个常见 Material 图标词使用离线 Lucide SVG 代替，未知图标显示为圆形。
 

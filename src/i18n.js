@@ -9,7 +9,25 @@ const strings = {
   文件仅在本地处理: "Files stay on this device",
   撤销: "Undo",
   看原稿: "Original",
-  "导出 HTML": "Export HTML",
+  导出: "Export",
+  四宫格: "4-Up",
+  单页: "Single",
+  微调: "Tune",
+  桌面: "Desktop",
+  平板: "Tablet",
+  手机: "Mobile",
+  选这套精修: "Pick",
+  字体: "Font",
+  圆角: "Radius",
+  间距: "Density",
+  跟随方案: "Auto",
+  紧凑: "Compact",
+  标准: "Balanced",
+  舒展: "Airy",
+  完成: "Done",
+  静态网页: "Static page",
+  设计规范: "Design system",
+  对比分享海报: "Share poster",
   使用帮助: "Help",
   "在 GitHub 点亮 Star": "Star RollUI on GitHub",
   "点亮 Star": "Star",
@@ -19,6 +37,10 @@ const strings = {
     "Drop HTML, JSX or Vue · Lock what you love · Space to Roll",
   将网页或组件文件拖到这里: "Drop a page or component here",
   选择文件: "Choose file",
+  选择文件夹: "Choose folder",
+  "更换文件…": "Change file…",
+  "更换文件夹…": "Change folder…",
+  未找到可预览的页面: "No previewable pages found",
   ".html · .htm · .jsx · .tsx · .vue　最大 5 MB":
     ".html · .htm · .jsx · .tsx · .vue · Up to 5 MB",
   "没有文件？试试这些示例": "Try a sample",
@@ -121,7 +143,7 @@ const strings = {
   卡片: "Card",
   正文: "Text",
   局部换装: "Component picker",
-  "未找到可换装的组件": "No compatible components found.",
+  未找到可换装的组件: "No compatible components found.",
   上一款: "Previous design",
   打开组件库: "Open library",
   下一款: "Next design",
@@ -235,7 +257,7 @@ export function initLanguage(refresh) {
   }
   function render() {
     document.documentElement.lang = en ? "en" : "zh-CN";
-    document.title = "RollUI 0.9.0 · " + (en ? "Remix your page" : "网页换装");
+    document.title = "RollUI 1.0.0 · " + (en ? "Remix your page" : "网页换装");
     button.textContent = en ? "中文" : "EN";
     button.title = en ? "Switch to Chinese" : "切换为英文";
     for (const update of bindings) update();

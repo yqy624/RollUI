@@ -1,4 +1,68 @@
-import { parseFragment, serialize } from "parse5";
+import { parseFragment, serialize, serializeOuter } from "parse5";
+import {
+  createElement,
+  ArrowRight,
+  UserRound,
+  LockKeyhole,
+  Eye,
+  EyeOff,
+  Search,
+  Plus,
+  Check,
+  X,
+  Trash2,
+  Share2,
+  Folder,
+  Settings,
+  Bell,
+  Menu,
+  ChevronRight,
+  ChevronDown,
+  Sparkles,
+  Shield,
+  FileText,
+  Upload,
+  Download,
+} from "lucide";
+const icons = new Map(
+  Object.entries({
+    ArrowRight,
+    UserRound,
+    LockKeyhole,
+    Eye,
+    EyeOff,
+    Search,
+    Plus,
+    Check,
+    X,
+    Trash2,
+    Share2,
+    Folder,
+    Settings,
+    Bell,
+    Menu,
+    ChevronRight,
+    ChevronDown,
+    Sparkles,
+    Shield,
+    FileText,
+    Upload,
+    Download,
+  }).map(([k, v]) => [k.toLowerCase(), v]),
+);
+function replacement(ctx, name, attrs) {
+  const child = ctx.child?.(name);
+  if (child) return child;
+  if (!ctx.lucide.has(name.toLowerCase())) return;
+  const icon = icons.get(name.toLowerCase());
+  if (icon) {
+    const svg = createElement(icon);
+    svg.setAttribute("width", "18");
+    svg.setAttribute("height", "18");
+    if (attrs.get("class")) svg.setAttribute("class", attrs.get("class"));
+    return svg.outerHTML;
+  }
+}
 
 const invalid = () => {
   throw Error("未找到可预览的组件模板");
@@ -10,8 +74,74 @@ function literal(value) {
   if (match && !match[2].includes("${") && !match[2].includes(match[1]))
     return match[2];
 }
-function label(expr) {
+function choice(expr) {
   const value = literal(expr);
+  if (value != null) return value;
+  if (!/\?|[|]{2}/.test(expr)) return;
+  const options = [
+    ...expr.matchAll(
+      /(?:[?:]|\|\|)\s*\(*\s*(?:"([^"]*)"|'([^']*)'|`([^`]*)`)/g,
+    ),
+  ]
+    .map((m) => m[1] ?? m[2] ?? m[3])
+    .reverse();
+  return options.find(
+    (s) => s && !/稍候|加载|提交中|loading|saving|…|\.\.\.|\$\{/i.test(s),
+  );
+}
+function rows(ctx, key, alias) {
+  const match = new RegExp(
+    "\\b" +
+      key.replaceAll("$", "\\$") +
+      "\\s*(?::[^=;\\n]+)?=\\s*(?:ref\\s*\\(\\s*)?\\[",
+  ).exec(ctx.source);
+  let data = [];
+  if (match) {
+    const start = match.index + match[0].length - 1;
+    try {
+      const list = ctx.source.slice(
+        start + 1,
+        balanced(ctx.source, start, "[", "]") - 1,
+      );
+      if (!list.trim()) return [null];
+      for (const item of list.matchAll(/\{([^{}]*)\}|"([^"]*)"|'([^']*)'/g)) {
+        const fields = new Map();
+        if (item[1] != null) {
+          for (const [, k, a, b, c] of item[1].matchAll(
+            /["']?(\w+)["']?\s*:\s*(?:"([^"]*)"|'([^']*)'|(\d+))/g,
+          ))
+            fields.set(k, a ?? b ?? c);
+        } else fields.set("", item[2] ?? item[3]);
+        data.push(fields);
+        if (data.length === 12) break;
+      }
+    } catch {}
+  }
+  return Array.from({ length: data.length || 3 }, (_, i) => ({
+    alias,
+    fields: data[i],
+    i,
+  }));
+}
+function label(expr, row) {
+  expr = expr.trim();
+  const value = choice(expr);
+  if (value == null && row) {
+    const [, obj, key = ""] =
+      expr.trim().match(/^(?:\w+\()?(\w+)(?:\.(\w+))?\)?$/) || [];
+    if (obj === row.alias) {
+      const { fields, i } = row;
+      if (fields?.has(key)) return fields.get(key);
+      if (/^(title|name)$/.test(key)) return "示例文档 " + (i + 1);
+      if (key === "label") return ["全部", "精选", "归档"][i % 3];
+      if (/^(updatedAt|time)$/.test(key))
+        return ["刚刚", "昨天", "3天前"][i % 3];
+      if (/^iconOf\(/.test(expr)) return "📄";
+      if (/^permLabel\(/.test(expr)) return "可编辑";
+      return String(i + 1);
+    }
+  }
+  if (value == null && /^\w+\.length$/.test(expr)) return "3";
   if (value != null) return value;
   return (
     expr.trim().match(/(?:^|[.])([\p{L}_$][\p{L}\d_$]*|\d+)\s*$/u)?.[1] || "…"
@@ -22,31 +152,54 @@ const wrap = (body, styles = "") =>
 
 // Parse the SFC as inert markup. Only top-level style blocks and the first
 // top-level template participate. Nested template branches are flattened.
-function vue(source) {
-  const fragment = parseFragment(source);
+function vue(source, ctx) {
+  const fragment = parseFragment(
+    source.replace(/<([A-Z][\w.-]*)(\s[^<>]*?)?\s*\/>/g, "<$1$2></$1>"),
+  );
   const root = fragment.childNodes.find(
     (n) => n.tagName === "template",
   )?.content;
   if (!root) invalid();
   const styles = fragment.childNodes
     .filter((n) => n.tagName === "style")
-    .map((n) => "<style>" + serialize(n) + "</style>")
+    .map((n) => {
+      if (ctx.style) {
+        ctx.style(serialize(n));
+        return "";
+      }
+      return "<style>" + serialize(n) + "</style>";
+    })
     .join("");
-  function visit(parent, depth) {
+  function visit(parent, depth, row) {
     if (depth > 120) invalid();
     parent.childNodes = parent.childNodes.flatMap((n) => {
       if (n.nodeName === "#text") {
-        n.value = n.value.replace(/{{([\s\S]*?)}}/g, (_, expr) => label(expr));
+        n.value = n.value.replace(/{{([\s\S]*?)}}/g, (_, expr) =>
+          label(expr, row),
+        );
         return [n];
       }
+      if (--ctx.limit < 0) invalid();
       if (
         !n.tagName ||
         n.tagName === "script" ||
         n.attrs.some((a) => /^v-else(?:-if)?$/.test(a.name))
       )
         return [];
+      const loop = n.attrs
+        .find((a) => a.name === "v-for")
+        ?.value.match(/^\(?\s*(\w+).*?\s+(?:in|of)\s+(\w+)$/);
+      if (loop) {
+        n.attrs = n.attrs.filter((a) => a.name !== "v-for");
+        const text = serializeOuter(n);
+        return rows(ctx, loop[2], loop[1]).flatMap((item) => {
+          const copy = parseFragment(parent.tagName ? parent : null, text);
+          visit(copy, depth + 1, item);
+          return copy.childNodes;
+        });
+      }
       if (n.tagName === "template") {
-        visit(n.content, depth + 1);
+        visit(n.content, depth + 1, row);
         return n.content.childNodes;
       }
       if (/^(router|nuxt)-?link$/.test(n.tagName)) n.tagName = n.nodeName = "a";
@@ -54,7 +207,7 @@ function vue(source) {
       for (let { name, value } of n.attrs) {
         if (/^(:|v-bind:)/.test(name)) {
           name = name.replace(/^(:|v-bind:)/, "");
-          value = literal(value);
+          value = choice(value);
           if (value == null) continue;
         }
         if (/^(@|v-|on|#)/.test(name)) continue;
@@ -63,13 +216,18 @@ function vue(source) {
         if (name === "to" && n.tagName === "a") name = "href";
         attrs.set(name, value);
       }
+      const child = replacement(ctx, n.tagName, attrs);
+      if (child) return parseFragment(child).childNodes;
+      if (n.tagName === "img" && attrs.has("src") && ctx.image)
+        attrs.set("src", ctx.image(attrs.get("src")) || attrs.get("src"));
       n.attrs = Array.from(attrs, ([name, value]) => ({ name, value }));
-      visit(n, depth + 1);
+      visit(n, depth + 1, row);
       return [n];
     });
   }
   visit(root, 0);
-  return wrap(serialize(root), styles);
+  const body = serialize(root);
+  return { body, html: wrap(body, styles) };
 }
 
 // Skip strings and comments without executing any expression.
@@ -165,7 +323,7 @@ const native = {
 };
 const voidTag =
   /^(area|base|br|col|embed|hr|img|input|link|meta|source|track|wbr)$/;
-function jsx(source, depth = 0) {
+function jsx(source, ctx, depth = 0, row) {
   if (depth > 120) invalid();
   let pos = 0;
   const space = () => {
@@ -184,7 +342,7 @@ function jsx(source, depth = 0) {
     return value;
   }
   function element(level) {
-    if (level > 120 || source[pos++] !== "<") invalid();
+    if (--ctx.limit < 0 || level > 120 || source[pos++] !== "<") invalid();
     const name = source[pos] === ">" ? "" : read(/[\w$.:-]+/y);
     const short = name.split(".").at(-1);
     const tag = !name
@@ -216,7 +374,7 @@ function jsx(source, depth = 0) {
           value =
             key === "style" && expr.startsWith("{")
               ? styleObject(expr)
-              : literal(expr);
+              : choice(expr);
           if (value == null && /^(true|\d+)$/.test(expr)) value = expr;
         } else if (source[pos] === "'" || source[pos] === '"') {
           const end = skip(source, pos);
@@ -234,6 +392,9 @@ function jsx(source, depth = 0) {
     }
     const single = source[pos] === "/";
     pos += single ? 2 : 1;
+    const child = /^[A-Z]/.test(name) && replacement(ctx, name, attrs);
+    if (tag === "img" && attrs.has("src") && ctx.image)
+      attrs.set("src", ctx.image(attrs.get("src")) || attrs.get("src"));
     let out =
       "<" +
       tag +
@@ -257,19 +418,31 @@ function jsx(source, depth = 0) {
           if (
             !expr ||
             expr.startsWith("/*") ||
+            ctx.hidden.has(expr.match(/^\(?\s*(\w+)\s*&&/)?.[1]) ||
             /^(null|false|true|undefined)$/.test(expr)
           )
             continue;
           if (/(?:=>|&&|\?)\s*\(?\s*<[A-Za-z>]/.test(expr)) {
             try {
-              out += jsx(expr, level + 1);
+              const map = expr.match(/^(\w+)\.map\(\s*\(?\s*(\w+)/);
+              if (map)
+                out += rows(ctx, map[1], map[2])
+                  .map((item) => jsx(expr, ctx, level + 1, item))
+                  .join("");
+              else
+                out += jsx(
+                  expr.replace(/^[^<>]*\?\s*<[^>]*\/>\s*:\s*(?=<)/, ""),
+                  ctx,
+                  level + 1,
+                  row,
+                );
               continue;
             } catch {}
           }
-          out += escape(label(expr));
+          out += escape(label(expr, row));
         } else out += read(/[^<{]+/y);
       }
-    return out + "</" + tag + ">";
+    return child || out + "</" + tag + ">";
   }
   // Prefer a default export, then a return/arrow body over type arguments
   // or JSX stored in an earlier helper. Accept a bare pasted node as well.
@@ -314,11 +487,24 @@ export function detect(source) {
     return "tsx";
   return "html";
 }
-export function convert(source, name) {
+export function convert(source, name, options) {
+  const lucide = new Set();
+  for (const [, list] of source.matchAll(
+    /import\s*{([^}]+)}\s*from\s*["'](?:lucide-react|@lucide\/vue|lucide-vue-next)["']/g,
+  ))
+    for (const icon of list.split(",")) lucide.add(icon.trim().toLowerCase());
+  const hidden = new Set(["err", "error"]);
+  for (const [, key] of source.matchAll(
+    /\[\s*(\w+)\s*,\s*\w+\s*\]\s*=\s*useState\(\s*false\s*\)/g,
+  ))
+    hidden.add(key);
+  const ctx = { ...options, hidden, lucide, source, limit: 10000 };
   if (/\.vue$/i.test(name))
-    return { html: vue(source), warning: "已从 Vue 静态提取预览" };
-  if (/\.[jt]sx$/i.test(name))
-    return { html: wrap(jsx(source)), warning: "已从 JSX 静态提取预览" };
+    return { ...vue(source, ctx), warning: "已从 Vue 静态提取预览" };
+  if (/\.[jt]sx$/i.test(name)) {
+    const body = jsx(source, ctx);
+    return { body, html: wrap(body), warning: "已从 JSX 静态提取预览" };
+  }
   return { html: source };
 }
 export const snippets = {

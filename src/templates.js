@@ -1,3 +1,4 @@
+import { fonts } from "./theme.js";
 import galaxy from "./galaxy.json";
 import { transplant, fullControl } from "./transplant.js";
 import { paintTheme } from "./theme.js";
@@ -1072,6 +1073,47 @@ export function mount(groups, values, stagePalette, state) {
     doc.defaultView.getComputedStyle(doc.body).overflowY === "hidden"
   )
     css(doc.body, { "overflow-y": "auto" });
+  if (state && (state.font != null || state.radius != null || state.density)) {
+    const font = fonts[state.font],
+      radius = state.radius,
+      space = { compact: 8, balanced: 16, airy: 24 }[state.density];
+    const vars = {};
+    if (font) vars["--rui-font"] = font;
+    if (radius != null) vars["--rui-radius"] = radius + "px";
+    if (space) {
+      vars["--rui-density"] = state.density;
+      vars["--rui-space"] = space + "px";
+    }
+    css(doc.documentElement, vars);
+    function tune(root) {
+      for (const el of root.querySelectorAll("*")) {
+        if (el.shadowRoot) tune(el.shadowRoot);
+        if (
+          el.namespaceURI !== doc.body.namespaceURI ||
+          el.matches("style,slot")
+        )
+          continue;
+        const rules = {};
+        if (font) rules["font-family"] = "var(--rui-font)";
+        if (
+          radius != null &&
+          el.matches(
+            "article,section,aside,nav,header,button,a,input,textarea,select,img,.card,.panel,[data-roll-source],[data-rui],.rui-shell,[style*='radius']",
+          )
+        )
+          rules["border-radius"] = "var(--rui-radius)";
+        if (space) {
+          if (el.matches("main,form,section,article,nav,div,ul,header,footer"))
+            rules.gap = "var(--rui-space)";
+          if (el.matches("article,.card,button,td,th"))
+            rules["padding-block"] = "calc(var(--rui-space) * .65)";
+        }
+        if (Object.keys(rules).length) css(el, rules);
+      }
+    }
+    if (font) css(doc.body, { "font-family": "var(--rui-font)" });
+    tune(doc.body);
+  }
   freeze.remove();
   if (modern || originalPaint.size) return;
   // Only correct opaque foregrounds over known solid card backgrounds.

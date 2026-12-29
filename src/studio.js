@@ -300,9 +300,18 @@ export function studio(api) {
           if (s.values[i] && !map.has(g.role))
             map.set(g.role, pack(s.values[i]));
         });
-        check(map.size || (s.vibe && s.stage), "还没有改动的组件");
+        check(
+          map.size ||
+            (s.vibe &&
+              (s.stage || s.font != null || s.radius != null || s.density)),
+          "还没有改动的组件",
+        );
         data.styles = [...map];
-        if (s.vibe && s.stage) data.theme = packTheme(s);
+        if (
+          s.vibe &&
+          (s.stage || s.font != null || s.radius != null || s.density)
+        )
+          data.theme = packTheme(s);
       } else {
         check(select.options.length, "还没有改动的组件");
         const i = +select.value;
@@ -355,7 +364,7 @@ export function studio(api) {
         check(
           Array.isArray(styles) &&
             (styles.length > 0 ||
-              (data.kind === "portable" && data.theme?.stage != null)) &&
+              (data.kind === "portable" && data.theme != null)) &&
             styles.length <= 30,
         );
         const gs = api.groups(),
@@ -537,6 +546,15 @@ export function studio(api) {
     }
     if (!rail.children.length) add(rail, "span", t("暂无收藏"));
   }
+  function favoriteCandidate(s) {
+    const data = snapshot(s);
+    let entry = entries.find(
+      (e) => JSON.stringify(e.data) === JSON.stringify(data),
+    );
+    if (!entry) entries.push((entry = { data, id: ++sequence }));
+    entry.star = true;
+    sync();
+  }
   function record() {
     if (!base || !api.state()) return;
     stopCompare();
@@ -647,5 +665,14 @@ export function studio(api) {
       }
     }
   }
-  return { record, start, load, hide, stopCompare, preview: importCode };
+  return {
+    favoriteCandidate,
+    previewCard: (box, s, w) => preview(box, { data: snapshot(s) }, w),
+    record,
+    start,
+    load,
+    hide,
+    stopCompare,
+    preview: importCode,
+  };
 }

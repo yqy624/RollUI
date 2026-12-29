@@ -1008,6 +1008,30 @@ footer {
   justify-content: center;
   flex-wrap: wrap;
 }
+#projectMenu {
+  margin: 0;
+  padding: 6px;
+  border: 1px solid #ddd9d2;
+  border-radius: 12px;
+  box-shadow: 0 8px 32px #291e161a;
+  max-width: 90vw;
+}
+#projectMenu section {
+  max-height: 50vh;
+  overflow: auto;
+  border-bottom: 1px solid #eee;
+}
+#projectMenu button {
+  display: block;
+  width: 100%;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+#projectMenu [aria-current] {
+  color: #c43a14;
+  background: #fff2ec;
+}
+#chooseFolder,
 #paste {
   border: 1px solid #ddd9d2;
   background: white;
@@ -1297,5 +1321,158 @@ footer {
   #share {
     font-size: 0;
     gap: 0;
+  }
+}
+
+#viewbar,
+#devices,
+#quad section > div:first-child,
+#content label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+#viewbar {
+  justify-content: center;
+  margin-bottom: 10px;
+}
+#devices {
+  background: #eae8e4;
+  border-radius: 10px;
+  padding: 3px;
+  gap: 0;
+}
+#viewbar button,
+#quad button {
+  font-size: 13px;
+  padding: 6px 10px;
+  gap: 5px;
+}
+#viewbar svg,
+#quad svg {
+  width: 16px;
+  height: 16px;
+}
+#devices button[aria-pressed="true"] {
+  background: white;
+  box-shadow: 0 1px 4px #0002;
+}
+#quadToggle[aria-pressed="true"],
+#quad .pick,
+#quad button[aria-pressed="true"] {
+  background: #ffebe2;
+  color: #b73b13;
+}
+#quad button[aria-pressed="true"] svg {
+  fill: currentColor;
+}
+#viewport {
+  width: 100%;
+  max-width: 100%;
+  align-self: center;
+  transition: width 0.22s;
+}
+#stage.multi #viewport {
+  position: absolute;
+  visibility: hidden;
+  pointer-events: none;
+  width: 96% !important;
+  height: 65%;
+}
+.edit:has(.multi) :is(#compare, #export, #devices, #tuneBtn) {
+  display: none;
+}
+#quad:not([hidden]) {
+  display: grid;
+  grid-template: repeat(2, minmax(0, 1fr)) / repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  flex: 1;
+  min-height: 0;
+}
+#quad section {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: white;
+  border-radius: 12px;
+  box-shadow: 0 0 0 1px #0001;
+}
+#quad section > div:first-child {
+  padding: 5px 10px;
+  font-size: 13px;
+}
+#quad strong {
+  margin-right: 5px;
+}
+#quad i {
+  height: 14px;
+  width: 14px;
+  border-radius: 50%;
+  box-shadow: 0 0 0 1px #0002;
+}
+#quad button:first-of-type {
+  margin-left: auto;
+}
+#quad section > div:last-child {
+  overflow: hidden;
+  flex: 1;
+  min-height: 0;
+}
+#quad iframe {
+  transform-origin: 0 0;
+  pointer-events: none;
+  border: 0;
+}
+#content label {
+  padding: 10px;
+  justify-content: space-between;
+}
+#content select {
+  width: 68%;
+  padding: 9px;
+  border: 1px solid #ddd;
+  border-radius: 8px;
+  background: white;
+}
+#formats label {
+  justify-content: flex-start;
+  cursor: pointer;
+  gap: 12px;
+  border-radius: 8px;
+}
+#formats label:has(:checked) {
+  background: #ffefe6;
+  color: #aa360c;
+}
+#formats input {
+  accent-color: #ef5222;
+  width: 17px;
+  height: 17px;
+}
+@media (max-width: 760px) {
+  #quad:not([hidden]) {
+    gap: 6px;
+  }
+  #quad section > div:first-child {
+    flex-wrap: wrap;
+    padding: 5px;
+    gap: 3px;
+    font-size: 11px;
+  }
+  #quad i {
+    height: 9px;
+    width: 9px;
+  }
+  #quad button,
+  #viewbar button {
+    font-size: 12px;
+    padding: 6px;
+    gap: 3px;
+  }
+  #quad strong {
+    width: 100%;
+  }
+  #viewbar {
+    gap: 2px;
   }
 }
