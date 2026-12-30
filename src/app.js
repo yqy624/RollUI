@@ -1145,7 +1145,13 @@ $("export").onclick = () => {
     label.append(input, name);
     list.append(label);
   });
-  $("content").append(list);
+  const starLink = document.createElement("a");
+  starLink.className = "starCta";
+  starLink.href = "https://github.com/yqy624/RollUI";
+  starLink.target = "_blank";
+  starLink.rel = "noopener noreferrer";
+  starLink.textContent = t("⭐ 帮省了 Token？去 GitHub 点颗 Star 支持开源 →");
+  $("content").append(list, starLink);
 };
 labels();
 initLanguage(() => {

@@ -1,10 +1,20 @@
 # RollUI 1.0.0
 
-[English](README.md) · [**在线免安装体验 (国内极速)**](https://yqy666.online/rollui/) · [GitHub Pages 在线版](https://yqy624.github.io/RollUI/) · [海外镜像](https://yquiety.go.altare.global/rollui/) · [单文件离线版下载](https://github.com/yqy624/RollUI/releases/latest) · [MIT 许可](LICENSE)
+[![npm version](https://img.shields.io/npm/v/rollui-cli?color=ff592e&label=npx%20rollui-cli)](https://www.npmjs.com/package/rollui-cli)
+[![License: MIT](https://img.shields.io/badge/License-MIT-1f6feb.svg)](LICENSE)
+[![零 Token 纯离线](https://img.shields.io/badge/大模型_Token-0_(纯本地离线)-2ea043)](https://yqy666.online/rollui/)
+[![内置 MIT 组件](https://img.shields.io/badge/内置_MIT_组件-4%2C624-8957e5)](THIRD-PARTY.txt)
 
-**拖入 HTML，锁住喜欢的部分，按空格继续抽。**
+[English](README.md) · [**在线免安装体验 (国内极速)**](https://yqy666.online/rollui/) · [GitHub Pages 在线版](https://yqy624.github.io/RollUI/) · [海外镜像](https://yquiety.go.altare.global/rollui/) · [单文件离线版下载](https://github.com/yqy624/RollUI/releases/latest) · [AI 编程技能 (`SKILL.md`)](skills/rollui/SKILL.md)
 
-RollUI 是一款离线网页改款工具。保留导航，试试不同的卡片组合和首屏布局，挑好后再把设计带回工程。单文件运行，无需登录或 API Key，编辑器消耗 **零大模型 Token**。
+**直接拖入整个 React / Vue / HTML 项目文件夹，按空格 `2×2` 四宫格一次抽 4 套排版与配色，0 Token 导出 `.tsx` / `.vue` / `DESIGN.md`。**
+
+RollUI 是一款面向真实前端工程的单文件纯离线「网页捏脸换装器」。告别反复抽盲盒改 Prompt 烧 Token 和改崩原有 DOM——把单文件或整个前端目录拖进浏览器（或一行命令本地启动），锁住满意的导航和表单，在 **36 套经 WCAG 对比度校验的色板** 与 **4,624 个 MIT 开源组件** 中并排探索宏观布局和视觉气质，满意后一键导出回工程。
+
+```sh
+# 零运行时依赖，直接在任意前端文件或整个项目目录启动：
+npx rollui-cli ./你的前端项目文件夹
+```
 
 ![RollUI 实机动图：给真实网页按空格抽卡换位、锁定局部、历史胶片对比与导出 AI 迁移提示词](demo.gif)
 

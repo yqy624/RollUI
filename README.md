@@ -1,10 +1,20 @@
 # RollUI 1.0.0
 
-[简体中文](README_ZH.md) · [**Live Demo (GitHub Pages)**](https://yqy624.github.io/RollUI/) · [Mirror (Global)](https://yquiety.go.altare.global/rollui/) · [Mirror (CN)](https://yqy666.online/rollui/) · [Single-file download](https://github.com/yqy624/RollUI/releases/latest) · [MIT](LICENSE)
+[![npm version](https://img.shields.io/npm/v/rollui-cli?color=ff592e&label=npx%20rollui-cli)](https://www.npmjs.com/package/rollui-cli)
+[![License: MIT](https://img.shields.io/badge/License-MIT-1f6feb.svg)](LICENSE)
+[![Zero Model Tokens](https://img.shields.io/badge/LLM_Tokens-0_(100%25_Offline)-2ea043)](https://yqy624.github.io/RollUI/)
+[![Bundled MIT Components](https://img.shields.io/badge/MIT_Components-4%2C624-8957e5)](THIRD-PARTY.txt)
 
-**Drop HTML. Lock what you love. Press Space to roll again.**
+[简体中文](README_ZH.md) · [**Live Demo (GitHub Pages)**](https://yqy624.github.io/RollUI/) · [Mirror (CN Fast)](https://yqy666.online/rollui/) · [Mirror (Global)](https://yquiety.go.altare.global/rollui/) · [Single-file download](https://github.com/yqy624/RollUI/releases/latest) · [Agent Skill (`SKILL.md`)](skills/rollui/SKILL.md)
 
-RollUI is an offline design playground for an existing page. Keep the nav, shuffle the cards, try a different hero, then take the design back to your codebase. The editor runs in one HTML file, uses **zero model tokens**, and needs no API key or account.
+**Drop a React, Vue, or HTML project folder. Press `Space` to roll 4 designs side-by-side. Export `.tsx`, `.vue`, or `DESIGN.md` — 0 model tokens.**
+
+RollUI is a single-file, offline UI & layout playground for real frontend projects (`HTML / JSX / TSX / Vue 3`). Instead of burning LLM tokens and breaking working markup just to explore visual directions, drop your project folder into the browser (or launch via CLI), lock the sections you love, compare **2×2 `4-Up` variations** across **36 WCAG-checked palettes** and **4,624 bundled MIT components**, and bring clean code or a measured `DESIGN.md` spec back to your codebase.
+
+```sh
+# Launch offline on any React, Vue, or HTML file or project folder (zero runtime deps):
+npx rollui-cli ./your-frontend-folder
+```
 
 ![RollUI live demo: rolling layouts, locking components, browsing visual history, and exporting an AI prompt](demo.gif)
 

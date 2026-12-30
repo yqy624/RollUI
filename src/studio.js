@@ -193,6 +193,15 @@ export function studio(api) {
   );
   homeOpen.className = "landing";
   add(dialog, "small", "存档包含原始网页和历史记录，仅保存在下载文件中。");
+  const shareStar = add(
+    dialog,
+    "a",
+    "⭐ 帮省了 Token？去 GitHub 点颗 Star 支持开源 →",
+  );
+  shareStar.className = "starCta";
+  shareStar.href = "https://github.com/yqy624/RollUI";
+  shareStar.target = "_blank";
+  shareStar.rel = "noopener noreferrer";
   let kind = "exact",
     request = 0;
   for (const [key, title] of Object.entries({

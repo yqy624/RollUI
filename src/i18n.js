@@ -31,6 +31,8 @@ const strings = {
   使用帮助: "Help",
   "在 GitHub 点亮 Star": "Star RollUI on GitHub",
   "点亮 Star": "Star",
+  "⭐ 帮省了 Token？去 GitHub 点颗 Star 支持开源 →":
+    "⭐ Saved some tokens? Star RollUI on GitHub →",
   给网页: "Remix ",
   换个样子: "your page",
   "拖入 HTML、JSX 或 Vue，随机重组组件和布局，锁住你喜欢的部分。":

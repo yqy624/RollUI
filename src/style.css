@@ -1449,6 +1449,34 @@ footer {
   width: 17px;
   height: 17px;
 }
+dialog:modal {
+  overscroll-behavior: contain;
+}
+dialog::backdrop {
+  overflow: hidden;
+  overscroll-behavior: contain;
+}
+.starCta {
+  display: block;
+  margin-top: 10px;
+  padding: 9px 12px;
+  border-radius: 8px;
+  background: #fff6ef;
+  border: 1px solid #ffd8c2;
+  color: #9e3208;
+  font-size: 13px;
+  font-weight: 600;
+  text-align: center;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+.starCta:hover,
+.starCta:focus-visible {
+  background: #ffece0;
+  border-color: #ef5222;
+  outline: 2px solid #ef5222;
+  outline-offset: 2px;
+}
 @media (max-width: 760px) {
   #quad:not([hidden]) {
     gap: 6px;
