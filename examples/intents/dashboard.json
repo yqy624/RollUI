@@ -1,0 +1,11 @@
+{
+  "kind": "rollui.intent",
+  "version": 1,
+  "target": "all",
+  "preserve": ["nav"],
+  "avoid": [],
+  "rows": 1,
+  "muted": true,
+  "shadow": "soft",
+  "radius": 8
+}

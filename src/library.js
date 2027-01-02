@@ -1,5 +1,8 @@
 import { t } from "./i18n.js";
 import library from "./library.json";
+import { materialId } from "./material-id.js";
+import { restraintTier } from "./material-traits.js";
+export const sourceId = (i) => materialId(library.entries[i]);
 import { utilities } from "./utilities.js";
 import { clean } from "./engine.js";
 export const license = library.license;
@@ -53,13 +56,53 @@ entries.forEach(({ category, type }, i) => {
 export { ready };
 export const choices = (role) => pools[role] || [];
 export const sourceAt = (i) => sources[i];
+const tiers = new Map();
+export function materialTier(i) {
+  if (i == null || !entries[i]) return "clean";
+  if (tiers.has(i)) return tiers.get(i);
+  const src = sources[i] || "";
+  const ext = extracts.get(i);
+  const role = ext?.role || categoryRoles[entries[i].category] || "";
+  const tier = restraintTier(
+    src,
+    ext ? { classes: ext.sourceClass } : {},
+    role,
+  );
+  tiers.set(i, tier);
+  return tier;
+}
+export const cleanChoices = (role) =>
+  choices(role).filter((i) => materialTier(i) === "clean");
+export function restraintStats() {
+  let cleanCount = 0,
+    fxCount = 0;
+  for (let i = 0; i < entries.length; i++) {
+    if (materialTier(i) === "fx") fxCount++;
+    else cleanCount++;
+  }
+  const byRole = Object.fromEntries(
+    Object.keys(pools).map((role) => [
+      role,
+      {
+        total: choices(role).length,
+        clean: cleanChoices(role).length,
+        fx: choices(role).length - cleanChoices(role).length,
+      },
+    ]),
+  );
+  return { total: entries.length, clean: cleanCount, fx: fxCount, byRole };
+}
 export const sourceName = (i) => {
   const file = entries[i].path.split("/").pop().replace(".html", "");
   return tailwind(i) ? entries[i].category + "/" + file : file;
 };
-export function assetFor(role, galaxyOnly = false) {
+export function assetFor(role, galaxyOnly = false, allowFx = true) {
   if (!sources.length) return null;
-  const ids = choices(role);
+  const all = choices(role);
+  const filtered = allowFx
+    ? all
+    : all.filter((i) => materialTier(i) === "clean");
+  const ids = filtered.length ? filtered : all;
   const subset = galaxyOnly
     ? ids.filter((i) => !tailwind(i))
     : Math.random() < 0.3

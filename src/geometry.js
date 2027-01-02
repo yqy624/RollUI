@@ -81,7 +81,7 @@ export function guard(doc, scope, legacy = false) {
       if (Math.max(dx, dy) > 3)
         defects.set("outside:" + id(el), Math.max(dx, dy));
       if (!families.has(parent)) families.set(parent, []);
-      families.get(parent).push({ r, i: id(el) });
+      families.get(parent).push({ el, r, i: id(el) });
     }
     for (const family of families.values()) {
       family.sort((a, b) => a.r.top - b.r.top);
@@ -102,12 +102,47 @@ export function guard(doc, scope, legacy = false) {
         }
       }
     }
-    return { boxes, defects };
+    return { boxes, defects, families };
   }
   const original = measure();
+  const peers = [];
+  for (const family of original.families.values()) {
+    const host = family[0].el.parentElement;
+    const actions = host !== doc.body && family.every(({el})=>el.matches("button,a,[role=button]"));
+    if (!actions && !family.every(({el})=>el.matches("article,li,.card,[class*=-card],.tile,.stat") ||
+      (el.localName==="div" && el.className === family[0].el.className && el.childElementCount))) continue;
+    const hostStyle = host ? doc.defaultView.getComputedStyle(host) : null;
+    const hostFlow = hostStyle ? hostStyle.flexWrap + "|" + hostStyle.flexDirection : "";
+    for(let i=1;i<family.length;i++){
+      const a=family[i-1], b=family[i];
+      const sa = doc.defaultView.getComputedStyle(a.el), sb = doc.defaultView.getComputedStyle(b.el);
+      const sameGroup = a.el.localName === b.el.localName && a.el.className === b.el.className &&
+        sa.backgroundColor === sb.backgroundColor && sa.color === sb.color;
+      const inBounds = b.r.right <= root.clientWidth + 1 && a.r.left >= -1;
+      const aligned = inBounds && (actions || sameGroup) && Math.abs(a.r.top-b.r.top)<2 && a.r.right<=b.r.left+1;
+      const equal = !actions && sameGroup && Math.abs(a.r.width-b.r.width)<2;
+      if(aligned||equal)peers.push({a:a.el,b:b.el,host,hostFlow,aligned,equal,height:equal&&Math.abs(a.r.height-b.r.height)<2});
+    }
+  }
   let previous = original;
   return () => {
     const next = measure();
+    for(const pair of peers){
+      if (
+        pair.host?.dataset?.ruiLayout ||
+        pair.host?.dataset?.ruiPart?.endsWith("-features")
+      )
+        continue;
+      const a=next.boxes.get(pair.a)?.r,b=next.boxes.get(pair.b)?.r;
+      if (!a||!b) continue;
+      const flowChanged = pair.host && (() => {
+        const st = doc.defaultView.getComputedStyle(pair.host);
+        return st.flexWrap + "|" + st.flexDirection !== pair.hostFlow;
+      })();
+      if ((!flowChanged && pair.aligned && (Math.abs(a.top-b.top)>2 || a.right>b.left+1)) ||
+          (pair.equal && Math.abs(a.width-b.width)>2) ||
+          (pair.height && Math.abs(a.height-b.height)>2)) return "peers";
+    }
     for (const base of previous === original
       ? [original]
       : [original, previous]) {

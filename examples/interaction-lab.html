@@ -1,0 +1,870 @@
+<!doctype html>
+<html lang="zh-CN">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <meta
+    http-equiv="Content-Security-Policy"
+    content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; form-action 'none'; base-uri 'none'"
+  />
+  <title>RollUI · 四宫格交互原型</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      font:
+        14px/1.5 system-ui,
+        "Microsoft YaHei",
+        sans-serif;
+      background: #faf9f6 radial-gradient(#e9e5dd 0.85px, transparent 1px) 0
+        0/18px 18px;
+      color: #242422;
+    }
+    button,
+    select,
+    input,
+    textarea {
+      font: inherit;
+      color: inherit;
+    }
+    button,
+    select {
+      cursor: pointer;
+      border: 1px solid #e6e3dd;
+      border-radius: 10px;
+      background: white;
+      font-weight: 550;
+      padding: 9px 14px;
+    }
+    button:hover:enabled,
+    select:hover {
+      filter: brightness(0.96);
+    }
+    button:disabled {
+      cursor: default;
+      opacity: 0.65;
+    }
+    button:focus-visible,
+    select:focus-visible,
+    input:focus-visible,
+    textarea:focus-visible {
+      outline: 3px solid #3d78dc;
+      outline-offset: 2px;
+    }
+    [hidden] {
+      display: none !important;
+    }
+    header,
+    .tools,
+    .options,
+    .brand,
+    .segment,
+    .cardbar,
+    .result,
+    .head,
+    .row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    header {
+      justify-content: space-between;
+      padding: 13px 3.2vw;
+      background: #fffefa;
+      border-bottom: 1px solid #e8e4dd;
+      flex-wrap: wrap;
+    }
+    .brand {
+      font-size: 24px;
+      font-weight: 800;
+      letter-spacing: -1px;
+    }
+    .brand svg {
+      transform: rotate(-10deg);
+    }
+    .brand small {
+      font-size: 12px;
+      color: #7b6858;
+      border: 1px solid #e7dfd5;
+      border-radius: 7px;
+      background: #fff8f0;
+      padding: 2px 7px;
+      letter-spacing: 0;
+      font-weight: 500;
+    }
+    .segment {
+      background: #f0eee9;
+      border-radius: 12px;
+      padding: 4px;
+      gap: 2px;
+    }
+    .segment button {
+      background: transparent;
+      border: 0;
+      color: #65615b;
+      padding: 7px 21px;
+      border-radius: 8px;
+    }
+    .segment button[aria-pressed="true"] {
+      background: white;
+      color: #262321;
+      box-shadow: 0 1px 5px #22160718;
+    }
+    #roll {
+      background: #f45326;
+      border: 1px solid #e94c1f;
+      color: white;
+      padding-inline: 21px;
+    }
+    main {
+      width: 94%;
+      max-width: 1660px;
+      margin: auto;
+      padding-bottom: 20px;
+    }
+    .tools {
+      justify-content: space-between;
+      padding: 14px 0;
+      flex-wrap: wrap;
+    }
+    .options {
+      flex-wrap: wrap;
+    }
+    .options label {
+      color: #6d6862;
+      font-size: 13px;
+    }
+    select {
+      font-size: 14px;
+      color: #25231f;
+      padding: 8px;
+      margin-left: 6px;
+    }
+    #hint {
+      margin: 0;
+      color: #645e56;
+      font-size: 13px;
+    }
+    #grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+    article {
+      border: 1px solid #e5e1da;
+      background: white;
+      border-radius: 17px;
+      overflow: hidden;
+      box-shadow: 0 2px 5px #4f331006;
+      display: flex;
+      flex-direction: column;
+      container-type: inline-size;
+    }
+    .cardbar {
+      padding: 6px 12px;
+      min-height: 48px;
+    }
+    .cardbar b {
+      font-size: 14px;
+      margin-right: auto;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .cardbar b:before {
+      content: "";
+      display: inline-block;
+      width: 10px;
+      height: 10px;
+      background: var(--ink);
+      border-radius: 50%;
+    }
+    .cardbar button {
+      font-size: 13px;
+      background: none;
+      border: 0;
+      padding: 7px 9px;
+      color: #5a554f;
+    }
+    .cardbar button:last-child {
+      background: #f5f3ef;
+      color: #332f2b;
+    }
+    .screen {
+      display: grid;
+      grid-template-columns: 40% 60%;
+      min-height: clamp(320px, calc((100dvh - 290px) / 2), 550px);
+      flex: 1;
+      isolation: isolate;
+      color: var(--ink);
+      background: var(--paper);
+    }
+    .reverse .screen {
+      grid-template-columns: 60% 40%;
+    }
+    .reverse .art {
+      order: 1;
+    }
+    .art,
+    .formArea {
+      position: relative;
+      min-width: 0;
+    }
+    .art {
+      background: var(--sky);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: clamp(16px, 4cqw, 46px);
+    }
+    .art svg {
+      position: absolute;
+      inset: auto 0 0;
+      width: 100%;
+      height: 90%;
+      pointer-events: none;
+    }
+    .art strong {
+      position: relative;
+      font-size: clamp(17px, 3cqw, 25px);
+      letter-spacing: 0.1em;
+    }
+    .art span {
+      position: relative;
+      color: white;
+      font: 550 11px/1.4 system-ui;
+      letter-spacing: 0.18em;
+    }
+    .formArea {
+      display: grid;
+      place-items: center;
+      padding: 18px clamp(18px, 5cqw, 56px);
+      color: var(--ink);
+      background: var(--paper);
+    }
+    form,
+    .done {
+      width: 100%;
+      max-width: 360px;
+      margin: auto;
+      min-width: 0;
+    }
+    h2 {
+      margin: 0;
+      font-size: clamp(20px, 3.3cqw, 29px);
+      line-height: 1.3;
+      letter-spacing: -0.03em;
+    }
+    .head {
+      justify-content: space-between;
+    }
+    .help {
+      font-size: 12px;
+      margin: 6px 0 12px;
+      color: #525653;
+    }
+    form label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      margin: 9px 0 4px;
+    }
+    input,
+    textarea {
+      display: block;
+      padding: 8px 11px;
+      width: 100%;
+      font-size: 14px;
+      line-height: 20px;
+      background: #ffffffd9;
+      color: #1b2425;
+      border: 1px solid color-mix(in srgb, var(--ink) 29%, white);
+      border-radius: var(--radius);
+      min-width: 0;
+    }
+    textarea {
+      resize: vertical;
+      min-height: 92px;
+    }
+    input[aria-invalid="true"],
+    textarea[aria-invalid="true"] {
+      border-color: #ad321d;
+    }
+    .error,
+    .feedback {
+      color: #a72e1a;
+      font-size: 12px;
+      display: block;
+    }
+    .error:not(:empty) {
+      margin-top: 4px;
+    }
+    .feedback:not(:empty) {
+      margin-top: 11px;
+      padding: 7px 10px;
+      border-radius: 8px;
+      background: #ffeae4;
+    }
+    .action {
+      background: var(--ink);
+      color: white;
+      border: 0;
+      border-radius: var(--radius);
+      width: 100%;
+      margin-top: 15px;
+      min-height: 41px;
+      padding: 10px 12px;
+    }
+    .result {
+      flex-wrap: wrap;
+    }
+    .done p {
+      overflow-wrap: anywhere;
+      white-space: pre-wrap;
+      color: #46514e;
+    }
+    .done i {
+      display: grid;
+      place-items: center;
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: var(--ink);
+      color: white;
+      font-size: 23px;
+      margin-bottom: 14px;
+      font-style: normal;
+    }
+    .cover {
+      position: absolute;
+      inset: 0;
+      background: transparent;
+      border: 2px dashed #897b65;
+      border-radius: 0;
+      z-index: 1;
+      display: flex;
+      align-items: flex-start;
+      justify-content: flex-end;
+      padding: 6px;
+    }
+    .cover span {
+      letter-spacing: 0;
+      font: 550 12px system-ui;
+      color: #30281e;
+      background: white;
+      padding: 6px 10px;
+      box-shadow: 0 2px 6px #1e211e22;
+      border-radius: 8px;
+    }
+    .cover[aria-pressed="true"] {
+      background: #ff671913;
+      border: 2px solid #ed581d;
+    }
+    .cover[aria-pressed="true"] span {
+      background: #a6330d;
+      color: white;
+    }
+    .cover:hover {
+      background: #fff3;
+    }
+    #grid.single {
+      grid-template-columns: 1fr;
+    }
+    #grid.single .screen {
+      min-height: clamp(440px, calc(100dvh - 236px), 780px);
+    }
+    footer {
+      padding-top: 13px;
+      text-align: center;
+      font-size: 12px;
+      color: #615c56;
+    }
+    @container (max-width:480px) {
+      .screen,
+      .reverse .screen {
+        grid-template-columns: 100%;
+        grid-template-rows: 76px auto;
+      }
+      .reverse .art {
+        order: 0;
+      }
+      .art {
+        padding: 12px 18px;
+        justify-content: center;
+      }
+      .art svg {
+        width: 48%;
+        height: 100%;
+        left: auto;
+        right: 0;
+      }
+      .art span {
+        display: none;
+      }
+      .formArea {
+        padding: 19px;
+      }
+      .cardbar {
+        gap: 0;
+        padding: 6px;
+      }
+      .cardbar button {
+        padding-inline: 7px;
+      }
+    }
+    @media (max-width: 800px) {
+      #grid {
+        grid-template-columns: 1fr;
+      }
+      header {
+        padding: 10px 3%;
+        gap: 10px;
+      }
+      .brand {
+        font-size: 21px;
+      }
+      .brand small {
+        font-size: 11px;
+      }
+      .segment {
+        order: 3;
+        width: 100%;
+      }
+      .segment button {
+        flex: 1;
+      }
+      .tools,
+      .options {
+        gap: 8px;
+      }
+      select {
+        margin-left: 3px;
+        padding: 7px;
+        font-size: 13px;
+      }
+      #roll {
+        padding-inline: 13px;
+      }
+      main {
+        width: 94%;
+      }
+    }
+  </style>
+  <header>
+    <div class="brand">
+      <svg width="30" height="30" viewBox="0 0 36 36" aria-hidden="true">
+        <rect x="2" y="2" width="32" height="32" rx="9" fill="#ff592e" />
+        <g fill="white">
+          <circle cx="11" cy="11" r="3" />
+          <circle cx="25" cy="11" r="3" />
+          <circle cx="18" cy="18" r="3" />
+          <circle cx="11" cy="25" r="3" />
+          <circle cx="25" cy="25" r="3" />
+        </g></svg
+      >RollUI <small>交互原型</small>
+    </div>
+    <div class="segment" role="group" aria-label="操作模式">
+      <button id="run" aria-pressed="true">试用交互</button
+      ><button id="edit" aria-pressed="false">编辑锁定</button>
+    </div>
+    <button id="roll">换一批</button>
+  </header>
+  <main>
+    <div class="tools">
+      <div class="options">
+        <label
+          >场景<select id="scene">
+            <option value="login">账户登录</option>
+            <option value="request">提交申请</option>
+          </select></label
+        >
+        <label
+          >模拟结果<select id="response">
+            <option value="auto">按示例校验</option>
+            <option value="success">成功</option>
+            <option value="fail">失败</option>
+            <option value="timeout">超时</option>
+          </select></label
+        >
+      </div>
+      <p id="hint" role="status">
+        四格独立试用。直接登录可成功，改动示例密码可体验失败。
+      </p>
+    </div>
+    <div id="grid"></div>
+    <footer>
+      仅在本页模拟，不连接业务系统。请使用示例数据，勿输入真实密码。切换场景会清空四格输入。
+    </footer>
+  </main>
+  <script>
+    const $ = (id) => document.getElementById(id);
+    const palettes = [
+      [
+        "松间",
+        "#164c42",
+        "#f8fbf6",
+        "#cde7d4",
+        "#fff1b5",
+        "#86bca2",
+        "#438570",
+        "14px",
+      ],
+      [
+        "海岸",
+        "#213e80",
+        "#f6f9ff",
+        "#d3e3ff",
+        "#fff8dc",
+        "#98b7ed",
+        "#5479c1",
+        "6px",
+      ],
+      [
+        "晚霞",
+        "#833c2a",
+        "#fffbf4",
+        "#ffdec4",
+        "#fffae5",
+        "#ecab77",
+        "#b65d41",
+        "20px",
+      ],
+      [
+        "暮色",
+        "#493766",
+        "#fbf9ff",
+        "#e5dbfb",
+        "#fff1da",
+        "#b3a0de",
+        "#7866a3",
+        "9px",
+      ],
+      [
+        "湖畔",
+        "#18465c",
+        "#f6fbfc",
+        "#bde8ef",
+        "#fff2bf",
+        "#77bbc6",
+        "#417e9c",
+        "16px",
+      ],
+      [
+        "山茶",
+        "#792449",
+        "#fffbfd",
+        "#fbddea",
+        "#fff5bc",
+        "#db90af",
+        "#aa5579",
+        "4px",
+      ],
+    ];
+    const demoName = "demo@rollui.test",
+      demoPass = "demo123";
+    const grid = $("grid");
+    let editing = false,
+      focusCard = null;
+    const login = () => $("scene").value === "login";
+    function instructions() {
+      if (editing) return "点击插画或表单锁定，再抽时保留位置和外观。";
+      if ($("response").value !== "auto")
+        return "模拟结果在下一次有效提交时生效。必填项和邮箱格式始终校验。";
+      return login()
+        ? "直接登录可成功，改动示例密码可体验失败。"
+        : "填写申请理由后提交。可切换模拟结果体验错误和重试。";
+    }
+    const make = (tag, parent, txt, cls) => {
+      const el = document.createElement(tag);
+      if (txt !== undefined) el.textContent = txt;
+      if (cls) el.className = cls;
+      parent.append(el);
+      return el;
+    };
+    const button = (parent, text, click, cls) => {
+      const b = make("button", parent, text, cls);
+      b.type = "button";
+      b.onclick = click;
+      return b;
+    };
+    const cards = Array.from("ABCD", (letter, i) => ({
+      letter,
+      theme: i,
+      artTheme: i,
+      art: i,
+      reverse: i === 1 || i === 2,
+      locks: new Set(),
+      el: make("article", grid),
+    }));
+    const randOther = (v, choices) => {
+      const other = choices.filter((n) => n !== v);
+      return other[Math.floor(Math.random() * other.length)] ?? v;
+    };
+    function repaint(c) {
+      const [name, ink, paper, sky, sun, far, near, radius] = palettes[c.theme];
+      for (const [key, value] of Object.entries({
+        ink,
+        paper,
+        sky,
+        sun,
+        far,
+        near,
+        radius,
+      }))
+        c.el.style.setProperty("--" + key, value);
+      const [, artInk, , artSky, artSun, artFar, artNear] =
+        palettes[c.artTheme];
+      for (const [key, value] of Object.entries({
+        ink: artInk,
+        sky: artSky,
+        sun: artSun,
+        far: artFar,
+        near: artNear,
+      }))
+        c.svg.closest(".art").style.setProperty("--" + key, value);
+      c.el.classList.toggle("reverse", c.reverse);
+      c.title.textContent =
+        c.letter +
+        "  " +
+        name +
+        (c.locks.size ? " · 锁定 " + c.locks.size : "");
+      const x = [68, 32, 53, 71][c.art],
+        y = [35, 43, 37, 46][c.art];
+      c.svg.setAttribute("viewBox", "0 0 100 130");
+      c.svg.setAttribute("preserveAspectRatio", "none");
+      c.svg.innerHTML = `<ellipse cx="${x}" cy="${y}" rx="17" ry="16" fill="var(--sun)"/>
+ <path d="M0 ${y + 18} Q30 ${y - 7} 59 ${y + 17} T112 47 V130H0Z" fill="var(--far)"/>
+ <path d="M0 82 Q26 ${y + 52} 56 69 T108 61 V132H0Z" fill="var(--near)"/>
+ <path d="M0 88 Q27 ${74 + c.art * 6} 55 93 T110 86 V132H0Z" fill="var(--ink)"/>
+ <g fill="none" stroke="white" stroke-opacity=".36" stroke-width=".45"><path d="M-2 99 Q29 89 56 102 T112 96"/><path d="M-2 102 Q29 92 56 105 T112 99"/></g>`;
+      c.redraw.disabled = c.locks.size === 2;
+      c.el.hidden = !!focusCard && c !== focusCard;
+      c.more.textContent = c === focusCard ? "回四宫格" : "放大";
+      c.more.setAttribute("aria-label", c.letter + " " + c.more.textContent);
+      for (const item of c.modes) {
+        item.content.inert = editing;
+        item.cover.hidden = !editing;
+        const lock = c.locks.has(item.key);
+        item.cover.setAttribute("aria-pressed", lock);
+        item.cover.firstChild.textContent =
+          item.name + " · " + (lock ? "解锁" : "锁定");
+      }
+    }
+    function refresh() {
+      grid.classList.toggle("single", !!focusCard);
+      $("run").setAttribute("aria-pressed", !editing);
+      $("edit").setAttribute("aria-pressed", editing);
+      $("hint").textContent = instructions();
+      $("roll").textContent = focusCard ? "再抽本格" : "换一批";
+      $("roll").disabled = cards
+        .filter((c) => !focusCard || focusCard === c)
+        .every((c) => c.locks.size === 2);
+      cards.forEach(repaint);
+    }
+    function changeLook(c) {
+      if (!c.locks.has("form")) {
+        const used = cards.filter((o) => o !== c).map((o) => o.theme);
+        c.theme = randOther(
+          c.theme,
+          palettes.map((_, i) => i).filter((i) => !used.includes(i)),
+        );
+      }
+      if (!c.locks.has("art")) {
+        c.art = randOther(c.art, [0, 1, 2, 3]);
+        c.artTheme = c.theme;
+      }
+      if (!c.locks.size) c.reverse = !c.reverse;
+      repaint(c);
+    }
+    function reset(c) {
+      clearTimeout(c.timer);
+      c.generation = (c.generation || 0) + 1;
+      c.formHost.replaceChildren();
+      const isLogin = login();
+      const form = make("form", c.formHost);
+      form.noValidate = true;
+      form.autocomplete = "off";
+      make("h2", form, isLogin ? "登录工作台" : "申请加入团队");
+      make(
+        "p",
+        form,
+        isLogin ? "演示账号，示例密码 demo123。" : "提交后可查看申请回执。",
+        "help",
+      );
+      function field(key, title, type, value) {
+        const id = c.letter + "-" + key;
+        const label = make("label", form, title);
+        label.htmlFor = id;
+        const input = make(type === "textarea" ? "textarea" : "input", form);
+        if (type !== "textarea") input.type = type;
+        input.value = value;
+        input.id = id;
+        input.autocomplete = type === "password" ? "new-password" : "off";
+        input.required = true;
+        input.maxLength = 160;
+        const error = make("span", form, "", "error");
+        error.id = id + "-error";
+        input.setAttribute("aria-describedby", error.id);
+        function valid() {
+          const msg = !input.value.trim()
+            ? "请填写" + title
+            : type === "email" && !input.validity.valid
+              ? "请输入有效的邮箱地址"
+              : "";
+          input.setAttribute("aria-invalid", !!msg);
+          error.textContent = msg;
+          return !msg;
+        }
+        input.onblur = valid;
+        input.oninput = () => {
+          if (input.getAttribute("aria-invalid") === "true") valid();
+          feedback.textContent = "";
+          submit.textContent = caption;
+        };
+        return { input, valid };
+      }
+      const mail = field("email", "工作邮箱", "email", demoName);
+      const detail = isLogin
+        ? field("pass", "密码", "password", demoPass)
+        : field("reason", "申请理由", "textarea", "参与工作台项目的设计评审");
+      const feedback = make("div", form, "", "feedback");
+      feedback.setAttribute("role", "alert");
+      const caption = isLogin ? "登录" : "提交申请";
+      const submit = make("button", form, caption, "action");
+      submit.type = "submit";
+      const generation = c.generation;
+      form.onsubmit = (e) => {
+        e.preventDefault();
+        if (editing || submit.disabled) return;
+        feedback.textContent = "";
+        const invalid = [mail, detail].filter((f) => !f.valid());
+        if (invalid.length) {
+          invalid[0].input.focus();
+          return;
+        }
+        const outcome = $("response").value;
+        const matches =
+          mail.input.value === demoName && detail.input.value === demoPass;
+        const fail =
+          outcome === "fail" || (outcome === "auto" && isLogin && !matches);
+        submit.disabled = mail.input.readOnly = detail.input.readOnly = true;
+        form.setAttribute("aria-busy", "true");
+        submit.textContent = isLogin ? "正在登录…" : "提交中…";
+        c.timer = setTimeout(
+          () => {
+            if (c.generation !== generation) return;
+            form.removeAttribute("aria-busy");
+            submit.disabled =
+              mail.input.readOnly =
+              detail.input.readOnly =
+                false;
+            if (fail || outcome === "timeout") {
+              feedback.textContent =
+                outcome === "timeout"
+                  ? "模拟请求超时，请重试。"
+                  : isLogin
+                    ? "登录失败，邮箱或密码不正确。"
+                    : "提交失败，申请未保存，请重试。";
+              submit.textContent = "重试";
+
+              return;
+            }
+            const summary = isLogin
+              ? "欢迎回来，示例访客。"
+              : "申请已收到，等待管理员审核。";
+            c.formHost.replaceChildren();
+            const done = make("div", c.formHost, undefined, "done");
+            done.setAttribute("role", "status");
+            make("i", done, "✓").setAttribute("aria-hidden", "true");
+            make("h2", done, isLogin ? "登录成功" : "提交成功");
+            make("p", done, summary);
+            if (!isLogin) make("p", done, detail.input.value);
+            button(
+              done,
+              isLogin ? "退出登录" : "再填一份",
+              () => reset(c),
+              "action",
+            );
+          },
+          outcome === "timeout" ? 1750 : 650,
+        );
+      };
+    }
+    function mount(c) {
+      const bar = make("div", c.el, undefined, "cardbar");
+      c.title = make("b", bar);
+      button(bar, "重置", () => reset(c));
+      c.redraw = button(bar, "再抽", () => changeLook(c));
+      c.more = button(bar, "放大", () => {
+        focusCard = focusCard === c ? null : c;
+        refresh();
+      });
+      const screen = make("div", c.el, undefined, "screen");
+      c.modes = [];
+      function region(key, name, cls) {
+        const wrap = make("div", screen, undefined, cls);
+        const content = make("div", wrap);
+        const cover = button(
+          wrap,
+          "",
+          () => {
+            if (c.locks.has(key)) c.locks.delete(key);
+            else c.locks.add(key);
+            refresh();
+          },
+          "cover",
+        );
+        make("span", cover);
+        c.modes.push({ key, content, cover, name });
+        return content;
+      }
+      const art = region("art", "插画", "art");
+      art.style.display = "contents";
+      c.svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+      c.svg.setAttribute("aria-hidden", "true");
+      art.append(c.svg);
+      make("strong", art, "岚间");
+      make("span", art, "LANJIAN  /  STUDIO");
+      c.formHost = region("form", "表单", "formArea");
+      c.formHost.style.width = "100%";
+      c.formHost.style.minWidth = "0";
+      reset(c);
+    }
+    cards.forEach(mount);
+    $("scene").onchange = () => {
+      cards.forEach(reset);
+      refresh();
+    };
+    $("response").onchange = () => {
+      $("hint").textContent = instructions();
+    };
+    $("run").onclick = () => {
+      editing = false;
+      refresh();
+    };
+    $("edit").onclick = () => {
+      editing = true;
+      refresh();
+    };
+    $("roll").onclick = () =>
+      cards.filter((c) => !focusCard || focusCard === c).forEach(changeLook);
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && focusCard) {
+        focusCard = null;
+        refresh();
+      }
+      if (
+        editing &&
+        e.code === "Space" &&
+        !e.repeat &&
+        !e.target.closest("button,input,textarea,select")
+      ) {
+        e.preventDefault();
+        $("roll").click();
+      }
+    });
+    refresh();
+  </script>
+</html>

@@ -1,0 +1,9 @@
+{
+  "kind": "rollui.intent",
+  "version": 1,
+  "target": "all",
+  "preserve": ["nav"],
+  "avoid": [],
+  "vibe": "minimal",
+  "density": "airy"
+}

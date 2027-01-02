@@ -5,6 +5,64 @@ try {
 } catch {}
 export const english = () => en;
 const strings = {
+  待确认: "Needs confirmation",
+  "按空格换一批，或从一套方案继续探索":
+    "Press Space for four more, or remix a design.",
+  保存与导入风格: "Save or import a style",
+  风格名称: "Style name",
+  保存到本机: "Save locally",
+  下载文件: "Download",
+  导入文件: "Import file",
+  "本机保留一份，重新保存会替换。文件只含名称和偏好权重。":
+    "Saving replaces the one local copy. Only the name and preference weights are included.",
+  "已应用，下一轮生效": "Applied to your next roll.",
+  我的风格: "My style",
+  已保存到本机: "Saved on this device.",
+  "无法保存到本机，请下载文件":
+    "Local save unavailable. Download a file instead.",
+  已删除本机副本: "Local copy removed.",
+  本机存储不可用: "Storage unavailable.",
+  "风格文件无效，原偏好已保留":
+    "Invalid style file. Your preferences are unchanged.",
+  "本机存储不可用，可下载或导入文件":
+    "Storage unavailable. Download or import a file instead.",
+  "已清空本次反馈，本机副本不变": "Session reset. Any saved copy is unchanged.",
+  偏好匹配: "Best match",
+  细节微调: "Subtle",
+  换个布局: "New layout",
+  组件变化: "Details",
+  更多探索: "Explore",
+  "可用变化有限，试试移除条件或解锁组件":
+    "Limited variation. Clear a condition or unlock a group.",
+  偏好: "Preferences",
+  设计偏好: "Design preferences",
+  按偏好推荐: "Use my preferences",
+  反馈范围: "Feedback scope",
+  整套方案: "Whole design",
+  只看配色: "Palette only",
+  只看布局: "Layout only",
+  喜欢: "Like",
+  少来这种: "Less like this",
+  撤销反馈: "Undo feedback",
+  重置偏好: "Reset preferences",
+  "默认自由随机，切换后下次抽卡生效。反馈只在当前会话保留。":
+    "Random by default. Changes apply on your next roll. Feedback stays in this session.",
+  "在卡片的「再抽」里标记喜欢或少来这种。收藏不影响偏好。":
+    "Choose Like or Less like this in Remix. Favorites do not affect preferences.",
+  "已记录，下一轮生效": "Feedback applied on your next roll.",
+  "已记录，可在偏好中开启推荐或撤销":
+    "Feedback saved. Open Preferences to enable suggestions or undo.",
+  浅色: "Light",
+  深色: "Dark",
+  小圆角: "Small radius",
+  中圆角: "Medium radius",
+  大圆角: "Large radius",
+  均分布局: "Equal columns",
+  首项突出: "Leading tile",
+  尾项突出: "Trailing tile",
+  纵向堆叠: "Stacked",
+  错落布局: "Offset",
+  原始布局: "Original layout",
   "RollUI 首页": "RollUI home",
   文件仅在本地处理: "Files stay on this device",
   撤销: "Undo",
@@ -13,6 +71,14 @@ const strings = {
   四宫格: "4-Up",
   单页: "Single",
   微调: "Tune",
+  定向重抽: "Remix this design",
+  类似这套: "More like this",
+  保留配色: "Keep palette",
+  保留布局: "Keep layout",
+  再抽: "Remix",
+  移除: "Remove",
+  "请提高改动比例、切换模式或解锁组件":
+    "Increase the amount, change mode or unlock a group.",
   桌面: "Desktop",
   平板: "Tablet",
   手机: "Mobile",
@@ -33,11 +99,18 @@ const strings = {
   "点亮 Star": "Star",
   "⭐ 帮省了 Token？去 GitHub 点颗 Star 支持开源 →":
     "⭐ Saved some tokens? Star RollUI on GitHub →",
+  "帮省了 Token？去 GitHub 点颗 Star 支持开源 →":
+    "Saved some tokens? Star RollUI on GitHub →",
   给网页: "Remix ",
   换个样子: "your page",
-  "拖入 HTML、JSX 或 Vue，随机重组组件和布局，锁住你喜欢的部分。":
-    "Drop HTML, JSX or Vue · Lock what you love · Space to Roll",
-  将网页或组件文件拖到这里: "Drop a page or component here",
+  "四宫格里留住喜欢的，按空格继续抽。每次重抽都在本地，0 Token。":
+    "Keep favorites in 4-Up. Press Space for more. Offline rolls use 0 tokens.",
+  "将网页、组件或设计图拖到这里": "Drop a page, component or design here",
+  导入设计图: "Design image",
+  交互预览: "Try page",
+  "试用交互四宫格 ↗": "Try interactive 4-Up ↗",
+  "网页与代码 ≤ 5 MB · PNG、JPG、WebP ≤ 12 MB":
+    "Code ≤ 5 MB · PNG, JPEG, WebP ≤ 12 MB",
   选择文件: "Choose file",
   选择文件夹: "Choose folder",
   "更换文件…": "Change file…",
@@ -92,18 +165,20 @@ const strings = {
   "如何使用 RollUI": "Using RollUI",
   "离开当前页面？": "Leave this page?",
   "尚未导出的搭配将会丢失。": "Unsaved designs will be lost.",
+  "浏览器无法读取拖入的文件夹":"Browser blocked folder drop",
+  "请用文件夹选择器打开同一目录。":"Open the same directory using the folder picker.",
   继续: "Continue",
   "请选择不超过 5 MB 的非空 HTML、JSX、TSX 或 Vue 文件":
     "Choose a nonempty HTML, JSX, TSX or Vue file up to 5 MB.",
   "请使用 UTF-8 编码的文件": "Choose a UTF-8 file.",
-  "页面预览，单击组件锁定": "Preview · Click to lock",
+  "页面预览，左键交互，右键锁定": "Preview · Right-click to lock",
   静态预览: "Static preview",
   未识别到可换装的组件: "No supported components found",
   "请尝试带有标题、按钮、卡片等内容的静态 HTML。依赖脚本生成内容的页面请先另存为静态页面。":
     "Try static HTML with headings, buttons or cards. For a JS app, export the rendered page first.",
   选择其他文件: "Choose another file",
   已锁定: "Locked",
-  点击锁定: "Click to lock",
+  右键锁定: "Right-click to lock",
   "已切换为单个元素，可逐个锁定": "Individual controls enabled",
   已恢复同类分组: "Grouped controls enabled",
   "合并同类元素？": "Group similar elements?",
@@ -179,8 +254,8 @@ const strings = {
   应用: "Apply",
   下载存档: "Save project",
   打开存档: "Open project",
-  "存档包含原始网页和历史记录，仅保存在下载文件中。":
-    "Project files include your original source and history. Keep them private.",
+  "私有存档含页面源码、预览依赖和历史记录，请勿公开分享。":
+    "Project files contain page source, preview dependencies and history. Keep them private.",
   精确码: "Exact",
   通用码: "Portable",
   组件码: "Component",
@@ -217,8 +292,8 @@ const strings = {
   搭配码过大: "Code too large.",
   "页面嵌套过深，请精简后重试":
     "Page nested too deeply. Simplify it and try again.",
-  "页面超过 5000 个元素，请先拆分文件":
-    "More than 5,000 elements. Split the page first.",
+  "页面超过 12000 个元素，请先拆分文件":
+    "More than 12,000 elements. Split the page first.",
   脚本或动态内容已停用: "Scripts and dynamic content disabled",
   已启用离线工具类: "Offline utility styles enabled",
   缺少外部样式: "External styles omitted",
@@ -236,6 +311,70 @@ const strings = {
   样例: "Sample",
   此链接仅在本机有效: "Local file link. Use a hosted demo to share online.",
   下载提示词: "Download prompt",
+  设计目标: "Design goals",
+  只改这里: "Edit area",
+  "去 AI 味 4 流派": "De-Slop 4 Archetypes",
+  精密工业风: "Precision SaaS",
+  纸感人文风: "Editorial Craft",
+  瑞士网格风: "Swiss Grid",
+  温润生产力风: "Calm Workspace",
+  "专治前端 AI 味 · 0 Token 审美手术刀":
+    "Anti-AI-Slop Craft Scalpel · 0 Tokens Offline",
+  "1 秒本地体检蓝紫渐变、Emoji 泛滥与卡片套娃，一键洗成 4 套人类克制设计":
+    "Audit neon gradients, UI emojis & card soup locally in 1s — wash into 4 restrained human archetypes",
+  "一键诊断 & 洗掉 AI 味 ↗": "Diagnose & De-Slop Sample ↗",
+  "✨ 去 AI 味": "✨ De-Slop",
+  "去 AI 味": "De-Slop",
+  业务三态: "UI States",
+  "AI 味体检": "AI-Slop Audit",
+  克制干净: "Clean & Restrained",
+  轻度模板感: "Mild Template",
+  "重度 AI 味": "Heavy AI-Slop",
+  "一键去 AI 味四宫格": "1-Click De-Slop 4-Up",
+  洗净当前页: "Clean current page",
+  "净除标题/控件装饰 Emoji": "Strip UI chrome emojis",
+  去卡片套娃与毛玻璃: "Unbox nested card soup",
+  "允许创意特效组件 (FX)": "Allow creative FX components",
+  "未检出明显 AI 模板病灶，版式与用色克制干净。":
+    "No AI-slop clichés detected. Layout and tokens are restrained.",
+  点击病灶在画布高亮定位: "Click any finding to highlight on canvas",
+  信息密度: "Information Density",
+  舒展留白: "Airy",
+  均衡: "Balanced",
+  高密紧凑: "Compact",
+  边角与质感: "Edge & Craft",
+  "0px 瑞士线框": "0px Swiss Wire",
+  "6px 工业微圆角": "6px Industrial",
+  "12px 温润现代": "12px Soft Craft",
+  版式破格度: "Layout Variance",
+  仅洗质感: "Style Only",
+  主次分栏: "Balanced Split",
+  杂志重排: "Editorial Bento",
+  细节参数: "Fine overrides",
+  "已开启去 AI 味四宫格 · A 工业 / B 人文 / C 瑞士 / D 温润":
+    "De-Slop 4-Up ready · A Precision / B Editorial / C Swiss / D Calm",
+  "已洗净当前页面 AI 模板味": "Current page washed clean of AI-slop",
+  "导出代码与页面": "Export Code & Page",
+  "🛡️ 导出反 AI 味工程护栏 (Cursor / Claude / Codex)":
+    "🛡️ Anti-Slop Guardrails (Cursor / Claude / Codex)",
+  "导出反 AI 味工程护栏 (Cursor / Claude / Codex)":
+    "Anti-Slop Guardrails (Cursor / Claude / Codex)",
+  "无损回写原工程源码 (保留 Hooks / 事件)":
+    "Lossless Source Patch (Keep Hooks / Events)",
+  "静态视觉快照 (.rollui.tsx，不含原脚本逻辑)":
+    "Static Visual Snapshot (.rollui.tsx, no original script logic)",
+  "静态视觉快照 (.rollui.vue，不含原脚本逻辑)":
+    "Static Visual Snapshot (.rollui.vue, no original script logic)",
+  "文案微洗 (0 Token)": "Clean Copy (0 Token)",
+  "文案去油 (可选模型)": "De-Slop Copy (Model)",
+  "原文案 ⇄ 去油文案": "Original ⇄ Clean Copy",
+  "已洗净页面油腻口号与感叹号轰炸": "Marketing hype & exclamation spam cleaned",
+  "当前页面未检出可离线微洗的口癖句": "No offline-cleanable hype slogans found on this page",
+  "已切换至去油克制文案": "Switched to restrained engineer copy",
+  "已切回原始文案": "Restored original page copy",
+  "复制当前文件": "Copy current file",
+  "打包下载护栏包 (.zip)": "Download Guardrails (.zip)",
+  "已打包下载反 AI 味工程护栏包": "Anti-AI-Slop guardrail ZIP downloaded",
 };
 export const t = (s) => (en && Object.hasOwn(strings, s) ? strings[s] : s);
 // Capture only static controls, before an imported page can supply labels.
@@ -259,7 +398,7 @@ export function initLanguage(refresh) {
   }
   function render() {
     document.documentElement.lang = en ? "en" : "zh-CN";
-    document.title = "RollUI 1.0.0 · " + (en ? "Remix your page" : "网页换装");
+    document.title = "RollUI 2.4.1 · " + (en ? "Remix your page" : "网页换装");
     button.textContent = en ? "中文" : "EN";
     button.title = en ? "Switch to Chinese" : "切换为英文";
     for (const update of bindings) update();

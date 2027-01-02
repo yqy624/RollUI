@@ -1,3 +1,5 @@
+import { readEdits } from "./local-edit.js";
+import { normalize } from "./intent.js";
 import { colors, vibes } from "./engine.js";
 import { buildStyle, sizes } from "./templates.js";
 import { choices } from "./library.js";
@@ -25,8 +27,11 @@ function readPalette(p) {
   check(contrast(p[0], p[1]) >= 4.5 && contrast(p[0], p[3]) >= 4.5);
   return p.slice();
 }
+export const allowedRadii = [undefined, 0, 2, 4, 6, 8, 12, 16, 24];
+export const archetypes = ["precision", "editorial", "swiss", "calm"];
+export const variances = ["style", "split", "editorial"];
 export function packTheme(s) {
-  return {
+  const out = {
     font: s.font,
     radius: s.radius,
     density: s.density,
@@ -35,13 +40,28 @@ export function packTheme(s) {
     brand: s.brand || undefined,
     paletteLocked: s.paletteLocked || undefined,
   };
+  if (s.deslop) out.deslop = true;
+  if (s.washCopy) out.washCopy = true;
+  if (s.stripEmoji === false) out.stripEmoji = false;
+  if (s.unboxCards === false) out.unboxCards = false;
+  if (s.allowFx) out.allowFx = true;
+  if (s.archetype) out.archetype = s.archetype;
+  if (s.variance) out.variance = s.variance;
+  return out;
 }
 export function readTheme(t) {
   if (t.font !== undefined) index(t.font, 6);
-  check([undefined, 0, 8, 16, 24].includes(t.radius));
+  check(allowedRadii.includes(t.radius));
   check([undefined, "compact", "balanced", "airy"].includes(t.density));
   check(t.vibe === undefined || vibes.includes(t.vibe));
   check(t.paletteLocked === undefined || typeof t.paletteLocked === "boolean");
+  check(t.deslop === undefined || typeof t.deslop === "boolean");
+  check(t.washCopy === undefined || typeof t.washCopy === "boolean");
+  check(t.stripEmoji === undefined || typeof t.stripEmoji === "boolean");
+  check(t.unboxCards === undefined || typeof t.unboxCards === "boolean");
+  check(t.allowFx === undefined || typeof t.allowFx === "boolean");
+  check(t.archetype === undefined || archetypes.includes(t.archetype));
+  check(t.variance === undefined || variances.includes(t.variance));
   const stage = t.stage == null ? undefined : readPalette(t.stage);
   check(
     t.brand === undefined ||
@@ -49,7 +69,7 @@ export function readTheme(t) {
         /^#[0-9a-f]{6}$/i.test(t.brand) &&
         stage?.[2] === t.brand),
   );
-  return {
+  const out = {
     font: t.font,
     radius: t.radius,
     density: t.density,
@@ -58,6 +78,14 @@ export function readTheme(t) {
     brand: t.brand,
     paletteLocked: !!t.paletteLocked,
   };
+  if (t.deslop) out.deslop = true;
+  if (t.washCopy) out.washCopy = true;
+  if (t.stripEmoji === false) out.stripEmoji = false;
+  if (t.unboxCards === false) out.unboxCards = false;
+  if (t.allowFx) out.allowFx = true;
+  if (t.archetype) out.archetype = t.archetype;
+  if (t.variance) out.variance = t.variance;
+  return out;
 }
 export function pack(v) {
   if (!v) return null;
@@ -101,6 +129,9 @@ export function unpack(g, t, depth = 0) {
 export function snapshot(s) {
   return {
     ...packTheme(s),
+    intent: s.intent,
+    edits: readEdits(s.edits),
+    tintOnly: s.tintOnly || undefined,
     pins:
       s.vibe && s.locks.length
         ? s.locks.map((i) =>
@@ -127,9 +158,14 @@ export function restore(t, groups) {
     t.pins === undefined ||
       (Array.isArray(t.pins) && t.pins.length === t.locks.length),
   );
+  const intent = t.intent ? normalize(t.intent, groups) : null;
+  check(!intent?.blocked && !intent?.ignored.length);
   const values = t.values.map((v, i) => unpack(groups[i], v));
   return {
     ...readTheme(t),
+    intent: intent?.goal,
+    edits: readEdits(t.edits),
+    tintOnly: t.tintOnly === true || undefined,
     pins: Object.fromEntries(
       t.locks.map((i, n) => {
         const pin = t.pins?.[n];

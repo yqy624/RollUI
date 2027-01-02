@@ -251,3 +251,63 @@ export function designTokens(api) {
       "\n      }\n    }\n  }\n};",
   ];
 }
+
+// Generated from the same immutable decision as the machine-readable files.
+export function handoffNotes(design, changes, constraints) {
+  const en = english(),
+    id = design.selectionId;
+  return [
+    "# RollUI · " + id,
+    "",
+    en ? "## Implementation" : "## 实施顺序",
+    en
+      ? "1. Verify the source digest and resolve pending instances before editing. Check other consumers of shared components."
+      : "1. 核对源文件摘要，先确认标记的实例及共享组件的影响范围。",
+    en
+      ? "2. Apply tokens.css in component scope. Follow changes.json using fluid tracks instead of hardcoded widths. Preserve the selected appearance of locked subtrees."
+      : "2. 在组件作用域应用 tokens.css，按 changes.json 还原设计。网格实测值转为响应式比例。保留锁定子树的选稿外观。",
+    en
+      ? "3. Preserve routes, events, data bindings, forms, ARIA and keyboard behavior. Do not replace the application with a static export."
+      : "3. 保留路由、事件、绑定、表单、ARIA 和键盘操作。勿用静态导出覆盖原工程。",
+    "",
+    (en ? "Locked" : "锁定") + " · " + (constraints.locked.join(", ") || "—"),
+    (en ? "Confirm first" : "待确认") +
+      " · " +
+      (constraints.pending.join(", ") || "—"),
+    "",
+    en ? "## Selected changes" : "## 定稿变更",
+    ...design.groups.map(
+      (g) =>
+        "- " +
+        g.id +
+        " · " +
+        t(g.role) +
+        " · " +
+        g.instances.map((n) => n.id).join(", "),
+    ),
+    "",
+    ...design.checks.map(
+      (c) =>
+        "- " +
+        c.width +
+        " × " +
+        design.height +
+        " · " +
+        changes.filter((x) => x.width === c.width).length +
+        (en ? " changed · overflow " : " 项变化 · 溢出 ") +
+        c.overflow +
+        "px · " +
+        (en ? "fallbacks " : "回退 ") +
+        (Object.keys(c.fallback).join(", ") || "—"),
+    ),
+    "",
+    en ? "## Acceptance" : "## 验收清单",
+    en
+      ? "- [ ] Compare the three viewport widths, spacing, typography, contrast and overflow. Review fallback reasons in design.json."
+      : "- [ ] 在三个宽度复核布局、间距、字体、对比度和溢出，检查 design.json 中的回退原因。",
+    en
+      ? "- [ ] Test navigation, forms, keyboard and data updates in the live project. Return review.json with this selectionId, measurements, tests and issues."
+      : "- [ ] 在运行中的工程验证导航、表单、键盘和动态数据。返回含本次 selectionId、实测值、测试与未解决项的 review.json。",
+    "",
+  ].join("\n");
+}

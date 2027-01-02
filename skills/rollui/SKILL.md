@@ -1,47 +1,51 @@
 ---
 name: rollui
-description: Explore HTML/Tailwind/React/Vue layout and UI component variations offline at zero model tokens with RollUI v1.0, and apply RollUI CSS/Tailwind/DESIGN.md/AI-Prompt briefs or exported TSX/Vue components cleanly back into React, Next.js, Vue, Astro, or static HTML projects. Trigger whenever the user wants to explore multiple visual directions for a page or project folder, escape generic AI gradient aesthetics, remix a frontend folder/prototype, or apply a RollUI "AI Prompt", "DESIGN.md", or "ROLL4-" code to an existing codebase.
+description: Diagnose and wash off generic AI-generated frontend aesthetics ("AI-Slop": purple/pink neon gradients, UI chrome emojis, centered 3-card clichés, nested card-in-card soup, wild hex/spacing sprawl) offline at 0 tokens with RollUI, explore 4 restrained human design archetypes in a 2x2 grid, export Cursor (.mdc) & Claude Code (CLAUDE.md / DESIGN.md) anti-slop guardrails, and enforce token discipline via `rollui-cli lint`.
 ---
 
-# RollUI v1.0 — Zero-Token Visual Remixer & Codebase Migration Skill
+# RollUI — Zero-Token Anti-AI-Slop Design Workbench & Engineering Guardrails Skill
 
-RollUI ([github.com/yqy624/RollUI](https://github.com/yqy624/RollUI)) separates **fast visual exploration** (0 LLM tokens, instant Spacebar rerolls across 8 style vibes, 36 palettes, macro layouts, `2×2` Quad Moodboard view, and 4,624 MIT components) from **production code integration** (exporting `.tsx` / `.vue` / `DESIGN.md` / `:root` CSS & Tailwind tokens or applying a measured AI migration brief cleanly to React, Next.js, Vue, Svelte, or HTML).
+RollUI ([github.com/yqy624/RollUI](https://github.com/yqy624/RollUI)) pairs **zero-token offline aesthetic diagnosis & exploration** (instant local AI-Slop scoring `0~100`, 4 production-restrained human archetypes, 3 tactile craft knobs, and 1,931 production-clean components filtered out of 4,624 bundled MIT assets) with **deterministic AI coding guardrails** (`.cursor/rules/rollui-anti-slop.mdc`, `CLAUDE.md`, `DESIGN.md`, `tokens.css`, `tailwind.tokens.json`, and `rollui-cli lint` / `rollui-cli guard`).
 
-## Workflow A: Opening a Project Folder or Component in RollUI (0 Tokens)
+## Standard Agent Anti-AI-Slop Workflow (0 Model Tokens)
 
-When a user asks to explore multiple visual styles, mirror/stack layouts, test Dark Noir or Neo-Brutalism, or break out of repetitive AI UI patterns:
+Whenever a frontend page or repository suffers from AI-template clichés (indigo/purple/pink gradients, decorative emojis in buttons/headings, symmetric centered 3-card soup, nested card shadows, or multi-page style drift):
 
-1. **Open the existing frontend folder or single component directly**:
-   - **Local CLI (fastest for React / Vue / Vite / HTML repos)**:
-     ```bash
-     npx rollui-cli ./path/to/frontend-or-component.tsx
-     ```
-   - **Zero-install browser build**: Open `https://yqy624.github.io/RollUI/` (or `RollUI-v1.0.0-standalone.html` offline) and **drag the entire frontend folder** (or choose `.html`, `.jsx`, `.tsx`, `.vue`, or paste via `</>`). RollUI automatically skips `node_modules`/`dist`/empty Vite shells, stitches local `.css`, `.svg`/images, sibling components, and `tailwind.config` tokens in memory without `eval`, and lists all discovered pages in the top-left file switcher.
-2. **Explore & Fine-Tune**:
-   - Toggle **`4-Up` (`四宫格`)** to roll 4 distinct vibes & layouts side-by-side in one keypress, then click **`Pick`** to focus on the favorite.
-   - Click any section/component to **Lock** it, lock the palette or set a custom brand hex, switch **`100% / 768 / 390`** responsive viewports, and open **`Tune` (`微调`)** to adjust Font stack, Corner Radius, and Density independently.
-   - Export **`React (.rollui.tsx)`**, **`Vue 3 (.rollui.vue)`**, **`DESIGN.md`**, **`Poster (.rollui-card.png)`**, or **`Share & save -> AI Prompt / CSS / Tailwind`** and paste back here.
-
-## Workflow B: Applying a RollUI `AI Prompt` or `DESIGN.md` Back to Production Code
-
-When the user provides a RollUI `DESIGN.md` or `AI Prompt` brief:
-
-1. **Preserve all production behavior unconditionally**:
-   - Never strip event handlers (`onClick`, `onSubmit`, `v-model`), router links, data bindings, ARIA attributes, keyboard focus order, or form validation logic.
-   - Never replace real product copy with placeholder text.
-2. **Map the 5-token palette (`ink / surface / accent / white / edge`) into scoped CSS custom properties** (or the project's Tailwind theme tokens):
-   ```css
-   :root {
-     --rui-ink: #193e36;
-     --rui-surface: #e3f2e7;
-     --rui-accent: #206352;
-     --rui-white: #ffffff;
-     --rui-edge: #99cbb4;
-   }
+1. **Step 1 — Audit existing frontend files locally with `rollui-cli lint`**:
+   ```bash
+   npx rollui-cli lint ./src --json
    ```
-3. **Respect `LOCKED` groups first**:
-   - Any group marked `LOCKED` (or `已锁定`) represents user-approved UI. Leave its structure and styling untouched unless minor contrast adjustments are required by adjacent background shifts.
-4. **Translate measured macro layouts into responsive CSS**:
-   - Convert fixed pixel track measurements from the preview viewport into fluid responsive tracks (`minmax(0, 1fr)`, `1.3fr 1fr`, or Tailwind `lg:grid-cols-2`) and collapse multi-column splits cleanly below `860px`.
-5. **Scope transplanted component CSS (UIverse Galaxy / HyperUI / Meraki UI)**:
-   - Port raw component CSS into a CSS Module, scoped `<style scoped>`, or dedicated component class rather than leaking bare element selectors globally, and verify WCAG AA contrast (`>= 4.5:1` for body text).
+   Inspect exact `file:line:column` violations across `purple-neon-gradient`, `emoji-chrome`, `hero-three-card-cliche`, `card-in-card-soup`, and `token-sprawl` without launching a browser or spending model tokens.
+2. **Step 2 — Compare the 4 Human Archetypes & tune 3 craft knobs in RollUI**:
+   - Launch `npx rollui-cli .` (or open offline `index.html` and drag the HTML / React / Vue project folder in).
+   - Open **`✨ De-Slop` (`✨ 去 AI 味`) → `1-Click De-Slop 4-Up`** to compare four deterministic, production-restrained human archetypes side-by-side:
+     - **A · Precision SaaS** (Linear / Raycast style: `1px` crisp hairlines, `6px` radius, `0` glow shadow, `tabular-nums` dense data);
+     - **B · Editorial Craft** (Stripe Press / Read.cv style: warm paper, serif display headings, left-aligned asymmetric Bento narrative);
+     - **C · Swiss Grid** (Vercel / International wireframe: `0px` corners, `1px` grid hairlines replacing rounded card boxes);
+     - **D · Calm Workspace** (Notion / high-readability admin: low-glare neutral surfaces, crisp focus rings, more data rows above the fold).
+   - Pin favorites with the thumbtack, press `Space` to derive micro-variants, right-click to lock approved components, and adjust **Information Density**, **Edge & Craft (`0px / 6px / 12px`)**, and **Layout Variance** in **`Tune` (`微调`)**.
+3. **Step 3 — Export & lock in Anti-AI-Slop Guardrails**:
+   - From the browser: open **`Export → 🛡️ Anti-Slop Guardrails (Cursor / Claude / Codex)`** to copy or download `.cursor/rules/rollui-anti-slop.mdc`, `CLAUDE.md`, `DESIGN.md`, `tokens.css`, and `tailwind.tokens.json` as a ZIP.
+   - From a confirmed CLI handoff (`design.json`): install guardrails safely into the repository (refuses to overwrite existing files unless `--force` is passed):
+     ```bash
+     npx rollui-cli guard . --from .rollui/handoffs/<session>/design.json
+     ```
+4. **Step 4 — Enforce zero drift on every subsequent page with `rollui-cli lint`**:
+   After editing or adding any new `.tsx`, `.jsx`, `.vue`, `.html`, or `.css` file, run:
+   ```bash
+   npx rollui-cli lint . --design DESIGN.md
+   ```
+   Resolve every reported `file:line` violation until `rollui-cli lint` exits with code `0` (`0` violations).
+
+## Return an editable goal file (`intent.json`)
+
+When asked for an exploration direction, provide a plain UTF-8 `intent.json` matching the [v1 goal contract](INTENT.md). State the intended scope, exclusions and any unverifiable request. Preserve explicit numeric requirements and existing locks. Reference A–D only for the current round. Keep prompts, credentials, images and executable content out of the file. Four examples are included in `examples/intents/`.
+
+Ask the user to check the goal draft in **4-Up → Design goals**, then compare the four candidates locally before handoff. Only the user can confirm sending a separate model request.
+
+## Confirm a design handoff and return measured results (`review.json`)
+
+1. Run `rollui-cli . --handoff --wait` in the frontend root and wait for **Export → Design handoff → Confirm handoff**. Only continue on a matching `confirmed` session.
+2. Verify freshness via `rollui-cli verify "$DIR/design.json" .`, then install project guardrails via `rollui-cli guard . --from "$DIR/design.json"`. Inspect `DESIGN.md`, `constraints.json` and `changes.json`.
+3. Implement authorized changes in the original components using scoped semantic tokens (`tokens.css`) and fluid responsive tracks. Preserve all event handlers (`onClick`, `onSubmit`, `v-model`), router links, ARIA semantics, keyboard focus order, and locked subtrees.
+4. Run `rollui-cli lint . --design "$DIR/design.json"` to verify zero anti-slop or token-sprawl violations, exercise the running application, capture real measurements at `390`, `768` and `1440px` (`height: 900px`) via `captureReview` (`rollui-cli/bin/review.cjs`), and run `rollui-cli review "$DIR/review.json"`. See [HANDOFF.md](HANDOFF.md).

@@ -129,6 +129,38 @@ const file = fs.readFileSync(source);
     assert.notEqual((await inspect()).bg, original.bg);
     await page.click("#undo");
     assert.deepEqual(await inspect(), previous);
+    // Reproduce the short desktop viewport where the form extends below each card.
+    await page.setViewportSize({ width: 1512, height: 786 });
+    await page.click("#quadToggle");
+    await page.waitForFunction(
+      () => document.querySelectorAll("#quad section[data-ready]").length === 4,
+    );
+    const frames = page.locator("#quad iframe");
+    for (let i = 0; i < 4; i++) {
+      const r = await frames.nth(i).boundingBox();
+      await page.mouse.move(r.x + r.width / 2, r.y + r.height / 2);
+      await page.mouse.wheel(0, 3000);
+      await page.waitForFunction(
+        (i) => {
+          const root =
+            document.querySelectorAll("#quad iframe")[i].contentDocument
+              .scrollingElement;
+          return (
+            root.scrollTop > 0 &&
+            root.scrollTop + root.clientHeight >= root.scrollHeight - 1
+          );
+        },
+        i,
+        { timeout: 3000 },
+      );
+      assert.deepEqual(
+        await frames.evaluateAll((fs) =>
+          fs.map((f) => f.contentWindow.scrollY > 0),
+        ),
+        [0, 1, 2, 3].map((j) => j <= i),
+      );
+    }
+    await snap("quad-bottom");
     assert.deepEqual(errors, []);
     assert(file.equals(fs.readFileSync(source)));
     console.log("Real login PASS");

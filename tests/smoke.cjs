@@ -45,7 +45,7 @@ const { chromium } = require("playwright"),
     }, html);
     let f = p.frameLocator("#viewport iframe"),
       buttons = f.locator("button");
-    await buttons.first().click();
+    await buttons.first().click({button:"right"});
     await p.click("#roll");
     let styles = () =>
       buttons.evaluateAll((bs) => bs.map((b) => b.getAttribute("style")));
@@ -82,7 +82,7 @@ const { chromium } = require("playwright"),
     await p.click("#locks");
     await p.click("#list button:first-child");
     assert.match(await p.innerText("#stats"), /个元素/);
-    await f.locator("button").first().click();
+    await f.locator("button").first().click({button:"right"});
     for (let i = 0; i < 5; i++) await p.click("#roll");
     assert.equal(await f.locator("button").first().getAttribute("style"), null);
     await p.click("#home");

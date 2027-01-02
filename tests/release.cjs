@@ -37,7 +37,7 @@ const fs = require("node:fs");
     await p.locator("#range").fill("100");
     await p.click("#roll");
     const f = p.frameLocator("#viewport iframe");
-    await f.locator("h1").click();
+    await f.locator("h1").click({button:"right"});
     await click("#versions");
     await p.waitForTimeout(200);
     await snap("editor");

@@ -1,3 +1,4 @@
+import { archivedFolder } from "./folder.js";
 import { t, english } from "./i18n.js";
 import { recipe, designTokens } from "./recipe.js";
 import {
@@ -192,7 +193,11 @@ export function studio(api) {
     true,
   );
   homeOpen.className = "landing";
-  add(dialog, "small", "存档包含原始网页和历史记录，仅保存在下载文件中。");
+  add(
+    dialog,
+    "small",
+    "私有存档含页面源码、预览依赖和历史记录，请勿公开分享。",
+  );
   const shareStar = add(
     dialog,
     "a",
@@ -453,7 +458,7 @@ export function studio(api) {
     compareId = null;
     document.getElementById("pairView")?.remove();
   }
-  function preview(container, entry, width) {
+  function preview(container, entry, width, onPaint) {
     const f = api.frame();
     f.title = entry.id ? t("方案") + " " + entry.id : t("原稿");
     const docBase = base;
@@ -467,6 +472,7 @@ export function studio(api) {
       }));
       const previewState = restore(entry.data, groups);
       mount(groups, previewState.values, previewState.stage, previewState);
+      onPaint?.(d, groups);
     };
     f.srcdoc = base.html;
     container.append(f);
@@ -582,9 +588,22 @@ export function studio(api) {
   }
   function download() {
     record();
-    const data = { version: 4, raw, name, entries, selected, sequence };
+    writeArchive({});
+  }
+  function writeArchive(overrides) {
+    const data = {
+      version: 4,
+      raw,
+      name,
+      dependencies: base.dependencies,
+      entries,
+      selected,
+      sequence,
+      ...overrides,
+    };
     const blob = new Blob([JSON.stringify(data)], { type: "application/json" });
     if (blob.size > 32000000) {
+      if (overrides.checkWidth) throw Error("size");
       status.textContent = t("存档过大，请先删除部分历史");
       return;
     }
@@ -625,14 +644,15 @@ export function studio(api) {
         ids.add(e.id);
       }
       check(ids.has(p.selected));
+      const group = archivedFolder(p);
       dialog.close();
-      api.load(p);
+      api.load(p, group);
     } catch {
       if (dialog.open) status.textContent = t("存档无效");
       else api.message("存档无效");
     }
   }
-  async function start(source, filename, html, p) {
+  async function start(source, filename, html, p, dependencies) {
     const id = ++session;
     hide();
     filtered = false;
@@ -641,7 +661,7 @@ export function studio(api) {
     entries = [];
     selected = sequence = 0;
     const nodes = [...api.doc().body.querySelectorAll("*")];
-    base = { html, index: new Map(nodes.map((n, i) => [n, i])) };
+    base = { html, dependencies, index: new Map(nodes.map((n, i) => [n, i])) };
     signature = digest(
       JSON.stringify([
         source,
@@ -675,8 +695,14 @@ export function studio(api) {
     }
   }
   return {
+    saveReference(s, checkWidth) {
+      const items = [entries[0]];
+      if (s) items.push({ id: 1, data: snapshot(s), star: true });
+      writeArchive({entries:items,selected:items.length-1,sequence:items.length-1,checkWidth});
+    },
     favoriteCandidate,
-    previewCard: (box, s, w) => preview(box, { data: snapshot(s) }, w),
+    previewCard: (box, s, w, onPaint) =>
+      preview(box, { data: snapshot(s) }, w, onPaint),
     record,
     start,
     load,

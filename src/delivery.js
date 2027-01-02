@@ -1,9 +1,16 @@
+import { zipSync, strToU8 } from "fflate";
+import { cloneNode } from "html-to-image/es/clone-node.js";
+import { nodeToDataURL } from "html-to-image/es/util.js";
+import { previewHeight } from "./measure.js";
+
 import { serialize } from "./transplant.js";
 import { english, t } from "./i18n.js";
 import { contrast } from "./theme.js";
 import { vibeOf } from "./engine.js";
-import { designTokens } from "./recipe.js";
+import { designTokens, handoffNotes } from "./recipe.js";
 import { layoutRole, degraded, unchanged } from "./templates.js";
+import { buildGuardrailFiles, normalizeGuardrailSpec } from "./guardrails.js";
+import { archetypeMeta, ARCHETYPES } from "./deslop.js";
 
 function component(doc, react) {
   const css = [];
@@ -215,8 +222,21 @@ function describe(doc, s, groups) {
     retro: ["复古套色与印刷质感", "Layered print colors"],
     all: ["沿用原稿视觉层次", "Preserve the original hierarchy"],
   };
+  const radNum = parseInt(vars.radius, 10) || 6;
+  const contractHeader = [
+    "---",
+    "rollui_contract: v1",
+    "archetype: " + (s.archetype || vibe),
+    "colors: [" + pal.map((c) => '"' + c + '"').join(", ") + "]",
+    "radius_px: " + radNum,
+    "max_radius_px: " + Math.max(radNum, 12),
+    "density: " + (s.density || "balanced"),
+    "spacing_grid_px: 4",
+    "---",
+  ].join("\n");
   const md = [
-    "# RollUI 1.0.0 · " + name,
+    contractHeader,
+    "# RollUI 2.4.1 · " + name,
     positioning[vibe][Number(en)],
     en ? "## Palette · WCAG AA (normal text)" : "## 色板 · WCAG AA（普通正文）",
     tokens,
@@ -271,7 +291,68 @@ function describe(doc, s, groups) {
           else skins++;
         }
   });
-  return { md, pal, name, vars, layouts, skins };
+  return { md, pal, name, vars, layouts, skins, grids, scale };
+}
+export function extractDesignContract(doc, s, groups, removedSlop = []) {
+  const info = describe(doc, s, groups);
+  const en = english();
+  const radiusVal = parseInt(info.vars.radius, 10);
+  const radiusPx = Number.isFinite(radiusVal) ? radiusVal : s.radius ?? 6;
+  const spec = normalizeGuardrailSpec({
+    en,
+    archetype: s.archetype || null,
+    vibe: s.vibe && s.vibe !== "all" ? s.vibe : s.stage ? vibeOf(s.stage) : "minimal",
+    styleName: info.name,
+    palette: info.pal,
+    radiusPx,
+    density:
+      s.density ||
+      (["compact", "balanced", "airy"].includes(info.vars.density)
+        ? info.vars.density
+        : "balanced"),
+    space: info.vars.space,
+    shadow: info.vars.shadow,
+    fontBody: info.vars.font,
+    fontHeading: info.vars["font-heading"] || info.vars.font,
+    scale: info.scale,
+    grids: info.grids,
+    locked: (s.locks || []).map((i) => t(groups[i].role) + " #" + (i + 1)),
+    removedSlop,
+    measuredWidth: doc.documentElement.clientWidth,
+  });
+  const arch =
+    archetypeMeta(s.archetype) || {
+      id: spec.archetype || spec.vibe || "precision",
+      zh: info.name || ARCHETYPES[0].zh,
+      en: info.name || ARCHETYPES[0].en,
+    };
+  return {
+    archetype: arch,
+    tokens: {
+      ink: spec.ink,
+      paper: spec.paper,
+      accent: spec.accent,
+      surface: spec.surface,
+      edge: spec.edge,
+    },
+    palette: [spec.ink, spec.paper, spec.accent, spec.surface, spec.edge],
+    radiusPx: spec.radiusPx,
+    density: spec.density,
+    spacePx: spec.spacePx,
+    variance: s.variance || "split",
+    fontHeading: spec.fontHeading,
+    fontBody: spec.fontBody,
+    fontMono: spec.fontMono,
+    lockedRegions: spec.locked,
+    removedSlop: spec.removedSlop,
+    allowFx: !!s.allowFx,
+    stripEmoji: s.stripEmoji !== false,
+    unboxCards: s.unboxCards !== false,
+    rawSpec: spec,
+  };
+}
+export function guardrailBundle(doc, s, groups, removedSlop = []) {
+  return buildGuardrailFiles(extractDesignContract(doc, s, groups, removedSlop).rawSpec);
 }
 function poster(doc, s, groups, paint) {
   const canvas = document.createElement("canvas");
@@ -383,7 +464,7 @@ function poster(doc, s, groups, paint) {
   text(layouts + " layout changes   ·   " + skins + " restyled", 830, 847, 24);
   rect(70, 900, 1460, 2, "#dbdbd6");
   text(
-    "RollUI v1.0 · Zero-Token Offline UI Remixer · github.com/yqy624/RollUI",
+    "RollUI v2.4.1 · Zero-Token Offline UI Remixer · github.com/yqy624/RollUI",
     74,
     955,
     25,
@@ -428,4 +509,91 @@ export function exportPage(format, file, doc, s, groups, notices, paint) {
       type: (format === "html" ? "text/html" : "text/plain") + ";charset=utf-8",
     }),
   );
+}
+
+// Use only the DOM cloning part. Resource embedding would fetch external URLs.
+// Rendering through SVG image mode keeps scripts and network resources disabled.
+export async function capturePNG(doc, width) {
+  await doc.fonts.ready;
+  const clone = await cloneNode(
+    doc.body,
+    {
+      filter: (node) =>
+        !["script", "style", "iframe", "video", "canvas"].includes(
+          node.localName,
+        ),
+    },
+    true,
+  );
+  const img = new Image();
+  img.src = await nodeToDataURL(clone, width, previewHeight);
+  await img.decode();
+  const canvas = document.createElement("canvas");
+  canvas.width = width;
+  canvas.height = previewHeight;
+  const ctx = canvas.getContext("2d");
+  ctx.fillStyle = "#fff";
+  ctx.fillRect(0, 0, width, previewHeight);
+  const rootColor = doc.defaultView.getComputedStyle(
+    doc.documentElement,
+  ).backgroundColor;
+  ctx.fillStyle =
+    rootColor === "rgba(0, 0, 0, 0)"
+      ? doc.defaultView.getComputedStyle(doc.body).backgroundColor
+      : rootColor;
+  ctx.fillRect(0, 0, width, previewHeight);
+  ctx.drawImage(img, 0, 0);
+  return canvas.toDataURL("image/png");
+}
+export const fileList = [
+  "design.json",
+  "changes.json",
+  "constraints.json",
+  "tokens.css",
+  "DESIGN.md",
+];
+export function handoffFiles(pack, paths, images) {
+  const design = structuredClone(pack.design);
+  if (!paths) {
+    delete design.page.name;
+    for (const g of design.groups)
+      for (const n of g.instances) {
+        delete n.origin.file;
+        delete n.origin.component;
+      }
+  }
+  const wrap = (data) =>
+    JSON.stringify(
+      { version: 1, selectionId: design.selectionId, ...data },
+      null,
+      2,
+    );
+  return {
+    "design.json": JSON.stringify(design, null, 2),
+    "changes.json": wrap({ changes: pack.changes }),
+    "constraints.json": wrap(pack.constraints),
+    "tokens.css": pack.css,
+    "DESIGN.md": handoffNotes(design, pack.changes, pack.constraints),
+    ...images,
+  };
+}
+export function downloadPackage(files, id) {
+  const bytes = Object.fromEntries(
+    Object.entries(files).map(([name, text]) => [
+      name,
+      name.endsWith(".png")
+        ? [
+            Uint8Array.from(atob(text.split(",")[1]), (c) => c.charCodeAt(0)),
+            { level: 0 },
+          ]
+        : strToU8(text),
+    ]),
+  );
+  const a = document.createElement("a");
+  a.download = "RollUI-" + id + ".zip";
+  a.href = URL.createObjectURL(
+    new Blob([zipSync(bytes, { level: 4 })], { type: "application/zip" }),
+  );
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 30000);
 }

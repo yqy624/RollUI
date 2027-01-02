@@ -4,8 +4,10 @@ import { utilities, readColors } from "./utilities.js";
 import purify from "dompurify";
 export const policy =
   "default-src 'none'; style-src 'unsafe-inline'; img-src data:; form-action 'none'; base-uri 'none'; frame-src 'none'; object-src 'none'";
-export function clean(html, component = false, resources) {
-  const parsed = parse(html),
+export function clean(html, component = false, resources, origin, file) {
+  const parsed = parse(html, {
+      sourceCodeLocationInfo: !!origin && !component,
+    }),
     warnings = new Set();
   const classes = new Set(),
     theme = new Map();
@@ -17,8 +19,24 @@ export function clean(html, component = false, resources) {
     if (depth > 120) throw Error("页面嵌套过深，请精简后重试");
     parent.childNodes = parent.childNodes.filter((el) => {
       if (!el.tagName) return el.nodeName === "#text";
-      if (++count > 5000) throw Error("页面超过 5000 个元素，请先拆分文件");
+      if (++count > 12000) throw Error("页面超过 12000 个元素，请先拆分文件");
       let tag = el.tagName;
+      if (
+        origin &&
+        !component &&
+        !["html", "body", "head", "style", "script"].includes(tag) &&
+        el.sourceCodeLocation?.startTag
+      )
+        el.attrs.push({
+          name: origin.attr,
+          value: origin.mark(
+            file,
+            html,
+            el.sourceCodeLocation.startOffset,
+            "",
+            tag,
+          ),
+        });
       if (resources) {
         const attr = (k) => el.attrs.find((a) => a.name === k);
         if (tag === "head" && resources.styles.length) {
@@ -64,7 +82,11 @@ export function clean(html, component = false, resources) {
           cdn = true;
         }
       }
-      if (tag === "style") authored = true;
+      if (tag === "style") {
+        authored = true;
+        // Skip unavailable font files before parsing styles in the preview.
+        for (const n of el.childNodes) n.value=n.value.replace(/@font-face\s*\{[^{}]*\}/gi, "");
+      }
       if (
         (tag === "script" || tag === "link") &&
         el.attrs.some(
@@ -172,6 +194,15 @@ export function clean(html, component = false, resources) {
   const icons = warnings.has("缺少外部样式")
     ? '<style>:where(svg[viewBox]:not([width],[height],[style*="width"],[style*="height"])){max-width:48px;max-height:48px}</style>'
     : "";
+  const tableFit = '<style>@media(max-width:680px){:where(table[width="100%"]){overflow-wrap:anywhere}:where(table[width="100%"] pre){white-space:pre-wrap}}</style>';
+  const fit = component ? `<style>
+    :where(*),*::after,*::before{box-sizing:border-box}
+    :where(body){margin:0;overflow-wrap:anywhere}
+    :where(main,header,footer,aside,article,section,div,form){min-width:0}
+    :where(input,textarea,button,select,img,svg){min-width:0;max-width:100%}
+    :where(.toolbar,.toolbar-right,.filters,.card-actions){flex-wrap:wrap}
+    @media(max-width:600px){:where(.toolbar,.toolbar-right){gap:8px}:where(.filters){row-gap:6px}}
+    </style>` : "";
   const safe = purify.sanitize(serialize(parsed), {
     WHOLE_DOCUMENT: true,
     FORBID_TAGS: [
@@ -199,12 +230,15 @@ export function clean(html, component = false, resources) {
     ],
   });
   if (!safe.includes("<head>")) throw Error("无法读取此文件，请选择静态 HTML");
+  const twV4 = [...classes].some((c) =>
+    /(?:^|:)(?:-?bg-linear-|bg-radial\b)/.test(c),
+  );
   const fallback = utilities(
     classes,
-    cdn || component,
+    cdn || component || twV4,
     !authored || warnings.has("缺少外部样式"),
     theme,
-    { extended: component },
+    { extended: component || twV4 },
   );
   if (fallback) warnings.add("已启用离线工具类");
   return {
@@ -213,7 +247,7 @@ export function clean(html, component = false, resources) {
       safe.replace(
         "<head>",
         () =>
-          `<head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="${policy}"><meta name="viewport" content="width=device-width,initial-scale=1">${fallback}${icons}`,
+          `<head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="${policy}"><meta name="viewport" content="width=device-width,initial-scale=1">${tableFit}${fit}${fallback}${icons}`,
       ),
     warnings: [...warnings],
   };

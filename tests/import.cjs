@@ -54,12 +54,12 @@ const { chromium } = require("playwright"),
       );
     const btn = f.locator(".card button").first(),
       locked = await btn.evaluate(inspect);
-    await btn.click();
+    await btn.click({button:"right"});
     for (let i = 0; i < 6; i++) {
       await p.click("#roll");
       assert.equal(await btn.evaluate(inspect), locked);
     }
-    await btn.click();
+    await btn.click({button:"right"});
     for (const m of ["component", "visual", "layout", "mix"]) {
       await p.selectOption("#mode", m);
       await p.click("#roll");

@@ -12,11 +12,15 @@ const componentRules = {
   "font-normal": "font-weight:400",
   "font-mono": "font-family:ui-monospace,monospace",
   "text-black": "color:black",
+  "text-transparent": "color:transparent",
   "bg-transparent": "background:transparent",
+  "bg-clip-text": "-webkit-background-clip:text;background-clip:text",
   "border-2": "border-width:2px",
   "border-0": "border-width:0",
   "rounded-none": "border-radius:0",
   "shadow-xs": "box-shadow:0 1px 2px #0001",
+  "shadow-none": "box-shadow:none",
+  "backdrop-blur-none": "backdrop-filter:none",
 };
 const fixed = {
   ...Object.fromEntries(
@@ -162,6 +166,21 @@ for (const [name, stops] of Object.entries({
   rose: "fff1f2 ffe4e6 fecdd3 fda4af fb7185 f43f5e e11d48 be123c 9f1239 881337 4c0519",
   violet:
     "f5f3ff ede9fe ddd6fe c4b5fd a78bfa 8b5cf6 7c3aed 6d28d9 5b21b6 4c1d95 2e1065",
+  fuchsia:
+    "fdf4ff fae8ff f5d0fe f0abfc e879f9 d946ef c026d3 a21caf 86198f 701a75 4a044e",
+  pink:
+    "fdf2f8 fce7f3 fbcfe8 f9a8d4 f472b6 ec4899 db2777 be185d 9d174d 831843 500724",
+  cyan:
+    "ecfeff cffafe a5f3fc 67e8f9 22d3ee 06b6d4 0891b2 0e7490 155e75 164e63 083344",
+  sky: "f0f9ff e0f2fe bae6fd 7dd3fc 38bdf8 0ea5e9 0284c7 0369a1 075985 0c4a6e 082f49",
+  orange:
+    "fff7ed ffedd5 fed7aa fdba74 fb923c f97316 ea580c c2410c 9a3412 7c2d12 431407",
+  yellow:
+    "fefce8 fef9c3 fef08a fde047 facc15 eab308 ca8a04 a16207 854d0e 713f12 422006",
+  neutral:
+    "fafafa f5f5f5 e5e5e5 d4d4d4 a3a3a3 737373 525252 404040 262626 171717 0a0a0a",
+  stone:
+    "fafaf9 f5f5f4 e7e5e4 d6d3d1 a8a29e 78716c 57534e 44403c 292524 1c1917 0c0a09",
 }))
   stops
     .split(" ")
@@ -171,6 +190,40 @@ for (const [name, stops] of Object.entries({
         "#" + v,
       ),
     );
+const GRAD_DIRS = {
+  t: "to top",
+  tr: "to top right",
+  r: "to right",
+  br: "to bottom right",
+  b: "to bottom",
+  bl: "to bottom left",
+  l: "to left",
+  tl: "to top left",
+};
+const GRAD_STOPS_EXPR =
+  "var(--tw-gradient-stops,var(--tw-gradient-from,transparent),var(--tw-gradient-to,transparent))";
+function resolveColorToken(token, alpha, colors, extended) {
+  let hex = token.startsWith("[")
+    ? token.slice(1, -1)
+    : (colors.get(token) ??
+      (extended ? swatches.get(token) : undefined) ??
+      (token === "black"
+        ? "#000"
+        : token === "white"
+          ? "#fff"
+          : token === "transparent"
+            ? "#00000000"
+            : null));
+  if (!hex) return null;
+  if (hex.length === 4)
+    hex = "#" + [...hex.slice(1)].map((c) => c + c).join("");
+  if (alpha && hex.length === 7) {
+    hex += Math.round((Number(alpha) * 255) / 100)
+      .toString(16)
+      .padStart(2, "0");
+  }
+  return hex;
+}
 function utility(name, colors, extended) {
   let match =
     /^(bg|border|text)-([\w-]+|\[#[a-fA-F0-9]{3}(?:[a-fA-F0-9]{3})?\])(?:\/(100|\d{1,2}))?$/.exec(
@@ -178,25 +231,63 @@ function utility(name, colors, extended) {
     );
   if (match) {
     const [, kind, token, alpha] = match;
-    let hex = token.startsWith("[")
-      ? token.slice(1, -1)
-      : (colors.get(token) ??
-        (extended ? swatches.get(token) : undefined) ??
-        (token === "black" ? "#000" : token === "white" ? "#fff" : null));
+    const hex = resolveColorToken(token, alpha, colors, extended);
     if (hex) {
-      if (hex.length === 4)
-        hex = "#" + [...hex.slice(1)].map((c) => c + c).join("");
       return (
         { bg: "background-color", text: "color", border: "border-color" }[
           kind
         ] +
         ":" +
+        hex
+      );
+    }
+  }
+  match = /^bg-linear-to-(t|tr|r|br|b|bl|l|tl)$/.exec(name);
+  if (match)
+    return (
+      "background-image:linear-gradient(" +
+      GRAD_DIRS[match[1]] +
+      "," +
+      GRAD_STOPS_EXPR +
+      ")"
+    );
+  if (extended) {
+    match = /^bg-gradient-to-(t|tr|r|br|b|bl|l|tl)$/.exec(name);
+    if (match)
+      return (
+        "background-image:linear-gradient(" +
+        GRAD_DIRS[match[1]] +
+        "," +
+        GRAD_STOPS_EXPR +
+        ")"
+      );
+  }
+  match = /^(-?)bg-linear-(\d{1,3})$/.exec(name);
+  if (match)
+    return (
+      "background-image:linear-gradient(" +
+      match[1] +
+      match[2] +
+      "deg," +
+      GRAD_STOPS_EXPR +
+      ")"
+    );
+  if (name === "bg-radial")
+    return "background-image:radial-gradient(circle," + GRAD_STOPS_EXPR + ")";
+  match =
+    /^(from|via|to)-([\w-]+|\[#[a-fA-F0-9]{3}(?:[a-fA-F0-9]{3})?\])(?:\/(100|\d{1,2}))?$/.exec(
+      name,
+    );
+  if (match) {
+    const [, stop, token, alpha] = match;
+    const hex = resolveColorToken(token, alpha, colors, true);
+    if (hex) {
+      if (stop === "from") return "--tw-gradient-from:" + hex;
+      if (stop === "to") return "--tw-gradient-to:" + hex;
+      return (
+        "--tw-gradient-via:" +
         hex +
-        (alpha
-          ? Math.round((Number(alpha) * 255) / 100)
-              .toString(16)
-              .padStart(2, "0")
-          : "")
+        ";--tw-gradient-stops:var(--tw-gradient-from,transparent),var(--tw-gradient-via),var(--tw-gradient-to,transparent)"
       );
     }
   }

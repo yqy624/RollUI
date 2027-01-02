@@ -11,7 +11,9 @@ const fixture = {
   "node_modules/index.html": "ignored",
   "dist/index.html": "ignored",
   "src/util.tsx": "export const id = (x:number)=>x",
-  "src/main.tsx": 'import "./styles.css";',
+  "src/main.tsx": 'import "./styles.css"; const unrelated = "entry-private";',
+  "tailwind.config.js":
+    'export default { colors: { brand: "#112233" }, private: "config-private" }',
   "src/styles.css": "main{padding:31px}",
   "src/Login.tsx":
     'import {Brand} from "./Brand";import {ArrowRight} from "lucide-react";export function Login(){return <main><Brand/><h1>{register?"创建":"欢迎回来"}</h1>{error && <div role="alert">{error}</div>}<button>{busy?"请稍候…":register?"注册":"登录"}<ArrowRight/></button>{docs.map(d=><article>{d.title}</article>)}</main>}',
@@ -94,6 +96,38 @@ async function verify(p) {
     }));
     assert.equal((await rules.collect(items)).length, 300);
     await require("./v1-helper.cjs")(async (p) => {
+      await p.reload();
+      await p.setInputFiles("#folderPicker", root);
+      await p.waitForSelector("#roll:enabled");
+      await p.click("#share");
+      const download = p.waitForEvent("download");
+      await p.click("#saveProject");
+      const saved = fs.readFileSync(await (await download).path());
+      assert.doesNotMatch(
+        saved.toString(),
+        /entry-private|config-private|List.vue|demo.html|fish.svg/,
+      );
+      assert.match(saved.toString(), /#112233/);
+      await p.reload();
+      await p.setInputFiles("#picker", {
+        name: "folder.rollui",
+        buffer: saved,
+        mimeType: "application/json",
+      });
+      await p.waitForFunction(() =>
+        document.querySelector("#toast").textContent.includes("已恢复"),
+      );
+      assert.equal(
+        await p
+          .frameLocator("#viewport iframe")
+          .locator("main")
+          .evaluate((n) => getComputedStyle(n).padding),
+        "31px",
+      );
+      assert.equal(
+        await p.frameLocator("#viewport iframe").locator("strong").innerText(),
+        "Brand",
+      );
       await p.reload();
       await p.setInputFiles("#folderPicker", root);
       await verify(p);

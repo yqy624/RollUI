@@ -1,4 +1,6 @@
 import { vibeOf } from "./engine.js";
+import { SLOP_EMOJI_RE } from "./slop-audit.js";
+import { cleanCopyOffline } from "./copy-deslop.js";
 
 export const fonts = [
   'Inter, "Avenir Next", "Segoe UI", system-ui, sans-serif',
@@ -55,10 +57,10 @@ export function brandPalette(color, vibe) {
     vibe === "brutal" ? ink : tint("#dedee3", 0.24),
   ];
 }
-function tokens(pal, vibe) {
+export function tokens(pal, vibe, state) {
   const [ink, paper, accent, face, edge] = pal;
-  const family = vibe === "all" ? vibeOf(pal) : vibe;
-  const [body, heading, radius, shadow, line] = {
+  const family = !vibe || vibe === "all" ? vibeOf(pal) : vibe;
+  let [body, heading, radius, shadow, line] = {
     dark: [0, 0, 14, "0 8px 20px #0003", 1],
     brutal: [2, 2, 4, "4px 4px 0 " + ink, 2],
     editorial: [0, 1, 3, "0 2px 0 " + edge, 1],
@@ -67,6 +69,20 @@ function tokens(pal, vibe) {
     nature: [4, 1, 16, "0 4px 14px " + ink + "14", 1],
     retro: [3, 5, 6, "3px 3px 0 " + edge, 2],
   }[family];
+  if (state?.deslop || state?.archetype) {
+    const presets = {
+      precision: [0, 0, 6, "none", 1],
+      editorial: [0, 1, 4, "none", 1],
+      swiss: [2, 2, 0, "none", 1],
+      calm: [0, 0, 8, "0 1px 3px rgba(15,23,42,0.08)", 1],
+    };
+    if (presets[state.archetype]) {
+      [body, heading, radius, shadow, line] = presets[state.archetype];
+    } else {
+      radius = Math.min(radius, 8);
+      if (family !== "brutal") shadow = "none";
+    }
+  }
   // Use brand colors unchanged for fills. Choose a separate readable foreground.
   const onAccent = [ink, face, "#fff", "#000"].find(
     (c) => contrast(c, accent) >= 4.5,
@@ -102,11 +118,15 @@ const transparent = "rgba(0, 0, 0, 0)";
 // Theme the complete stage, including unrolled text and form descendants.
 // Keep paint independent of structural variation and transactionally check
 // typography/borders, which can affect line breaks and the position of fields.
-export function paintTheme(doc, groups, state, css, attempt, sheet) {
+export function paintTheme(doc, groups, state, css, attempt, sheet, rememberText) {
   const { stage, vibe, locks, values, pins } = state;
-  const current = tokens(stage, vibe),
+  const deslop = !!(state.deslop || state.archetype);
+  const unbox = deslop && state.unboxCards !== false;
+  const stripEmoji = deslop && state.stripEmoji !== false;
+  const current = tokens(stage, vibe, state),
     pinned = new Map(),
-    roles = new Map();
+    roles = new Map(),
+    lockedTree = new Set();
   const view = doc.defaultView;
   const untouched = new Set();
   groups.forEach((g, i) => {
@@ -116,9 +136,24 @@ export function paintTheme(doc, groups, state, css, attempt, sheet) {
       if (locks.includes(i)) {
         const pin = pins?.[i];
         pinned.set(el, pin ? tokens(pin.pal, pin.vibe) : null);
+        lockedTree.add(el);
+        for (const sub of el.querySelectorAll("*")) lockedTree.add(sub);
       }
     }
   });
+  // A transparent or unstyled locked group still inherits text from the
+  // document. Capture it before painting the surrounding theme.
+  if (state.intent) {
+    for (const [el, pin] of pinned) {
+      if (pin) continue;
+      const original = view.getComputedStyle(el);
+      css(el, {
+        "font-family": original.fontFamily,
+        color: original.color,
+        "font-size": original.fontSize,
+      });
+    }
+  }
   const root = doc.documentElement;
   css(root, {
     background: current.paper,
@@ -130,11 +165,128 @@ export function paintTheme(doc, groups, state, css, attempt, sheet) {
       el.namespaceURI === doc.body.namespaceURI &&
       !el.matches("style,script,br,slot"),
   );
-  const backgrounds = new Map();
+  const backgrounds = new Map(),
+    gradientText = new Set(),
+    blurred = new Set(),
+    cardSurfaces = new Set();
   for (const el of elements) {
     const st = view.getComputedStyle(el);
+    const hasGrad = st.backgroundImage.includes("gradient(");
     if (st.backgroundColor !== transparent || st.backgroundImage !== "none")
-      backgrounds.set(el, st.backgroundImage.includes("gradient("));
+      backgrounds.set(el, hasGrad);
+    if (
+      hasGrad &&
+      (st.webkitBackgroundClip === "text" ||
+        st.backgroundClip === "text" ||
+        el.matches("h1,h2,h3,h4,h5,h6,span,strong,em"))
+    )
+      gradientText.add(el);
+    if (
+      (st.backdropFilter && st.backdropFilter !== "none") ||
+      (st.webkitBackdropFilter && st.webkitBackdropFilter !== "none")
+    )
+      blurred.add(el);
+    if (
+      unbox &&
+      el !== doc.body &&
+      !el.matches(
+        "button,a,input,select,textarea,label,span,small,nav,header,footer,table,tr,td,th,thead,tbody,.badge,.tag,.chip,.pill,p,h1,h2,h3,h4,h5,h6",
+      ) &&
+      el.offsetWidth >= 90 &&
+      el.offsetHeight >= 44 &&
+      ((parseFloat(st.borderRadius) || 0) >= 8 || roles.get(el) === "卡片" || el.matches(cards)) &&
+      (st.backgroundColor !== transparent ||
+        hasGrad ||
+        (parseFloat(st.borderTopWidth) || 0) >= 1 ||
+        st.boxShadow !== "none")
+    )
+      cardSurfaces.add(el);
+  }
+  if (stripEmoji && rememberText) {
+    const chrome =
+      "h1,h2,h3,h4,h5,h6,[role=heading],button,[role=button],.btn,.button,nav a,nav strong,nav span,strong,b,em,summary,figcaption,dt,.badge,.tag,.chip,.pill,[class*=icon],[class*=badge],[class*=pill],[class*=tag],th,label";
+    for (const el of elements) {
+      if (lockedTree.has(el)) continue;
+      const soloIcon =
+        el.childElementCount === 0 &&
+        el.textContent.trim().length <= 6 &&
+        el.parentElement?.matches("article,.card,.feature,.tile,.box,div,section");
+      if (!el.matches(chrome) && !el.closest(chrome) && !soloIcon) continue;
+      let strippedAny = false;
+      for (const n of [...el.childNodes]) {
+        if (n.nodeType !== 3) continue;
+        SLOP_EMOJI_RE.lastIndex = 0;
+        if (!SLOP_EMOJI_RE.test(n.data)) continue;
+        SLOP_EMOJI_RE.lastIndex = 0;
+        strippedAny = true;
+        let nextText = n.data.replace(SLOP_EMOJI_RE, "").replace(/[ \t]{2,}/g, " ");
+        if (!n.previousSibling) nextText = nextText.replace(/^\s+/, "");
+        if (!n.nextSibling) nextText = nextText.replace(/\s+$/, "");
+        rememberText(n, false);
+        n.data = nextText;
+      }
+      if (strippedAny) {
+        const iconContainer =
+          el.closest("[class*=icon]") || (soloIcon ? el : null);
+        if (
+          iconContainer &&
+          !iconContainer.textContent.trim() &&
+          !iconContainer.querySelector("img,input,svg:not([data-rui-part] svg)")
+        ) {
+          css(iconContainer, { display: "none" });
+          if (iconContainer.parentElement?.hasAttribute("data-roll-source")) {
+            css(iconContainer.parentElement, { display: "none" });
+          }
+        }
+      }
+      if (el.parentElement?.shadowRoot) {
+        const walker = doc.createTreeWalker(el.parentElement.shadowRoot, 4);
+        while (walker.nextNode()) {
+          const sn = walker.currentNode;
+          SLOP_EMOJI_RE.lastIndex = 0;
+          if (SLOP_EMOJI_RE.test(sn.data)) {
+            SLOP_EMOJI_RE.lastIndex = 0;
+            rememberText(sn, false);
+            sn.data = sn.data.replace(SLOP_EMOJI_RE, "").replace(/[ \t]{2,}/g, " ").trim();
+          }
+        }
+      }
+    }
+  }
+  if (deslop && state.washCopy && rememberText) {
+    const copySel =
+      'h1,h2,h3,h4,[role=heading],button,[role=button],.btn,.button,.cta,.pill,.badge,.tag,.hero p,section > p,article p,[data-rui-part="label"]';
+    for (const el of elements) {
+      if (lockedTree.has(el) || (!el.matches(copySel) && !el.closest(copySel))) continue;
+      for (const n of [...el.childNodes]) {
+        if (n.nodeType !== 3) continue;
+        const trimmed = n.data.trim();
+        if (trimmed.length < 2 || trimmed.length > 220) continue;
+        const cleaned = cleanCopyOffline(trimmed);
+        if (cleaned && cleaned !== trimmed) {
+          const lead = n.data.match(/^\s*/)?.[0] || "";
+          const tail = n.data.match(/\s*$/)?.[0] || "";
+          rememberText(n, false);
+          n.data = lead + cleaned + tail;
+        }
+      }
+      if (el.shadowRoot) {
+        const walker = doc.createTreeWalker(el.shadowRoot, 4);
+        while (walker.nextNode()) {
+          const sn = walker.currentNode;
+          if (sn.parentElement?.matches?.("style,script")) continue;
+          const trimmed = sn.data.trim();
+          if (trimmed.length < 2 || trimmed.length > 220) continue;
+          const cleaned = cleanCopyOffline(trimmed);
+          if (cleaned && cleaned !== trimmed) {
+            const lead = sn.data.match(/^\s*/)?.[0] || "";
+            const tail = sn.data.match(/\s*$/)?.[0] || "";
+            rememberText(sn, false);
+            sn.data = lead + cleaned + tail;
+          }
+        }
+      }
+    }
   }
   const colors = new Map(),
     shapes = new Map(),
@@ -185,22 +337,62 @@ export function paintTheme(doc, groups, state, css, attempt, sheet) {
         (el.matches("main,#root,#app") ||
           el.offsetHeight >= view.innerHeight * 0.65));
     const styles = { "border-color": edge };
+    const isUnlocked = !lockedTree.has(el);
+    let nestedCard = false;
+    if (unbox && isUnlocked && (card || cardSurfaces.has(el))) {
+      for (let p = el.parentElement; p && p !== doc.body; p = p.parentElement) {
+        if (cardSurfaces.has(p)) {
+          nestedCard = true;
+          break;
+        }
+      }
+    }
+    if (deslop && isUnlocked && blurred.has(el)) {
+      styles["backdrop-filter"] = "none";
+      styles["-webkit-backdrop-filter"] = "none";
+    }
     let fg = parent?.fg || ink;
     if (full) {
       fg = ink;
-      styles.background = backgrounds.get(el)
-        ? `linear-gradient(125deg,${paper},${face}) ${paper}`
-        : paper;
+      styles.background =
+        backgrounds.get(el) && !deslop
+          ? `linear-gradient(125deg,${paper},${face}) ${paper}`
+          : paper;
+      if (deslop) styles["background-image"] = "none";
+    } else if (deslop && isUnlocked && gradientText.has(el) && !button && !tag && !card) {
+      styles.background = "transparent";
+      styles["background-image"] = "none";
+      styles["-webkit-background-clip"] = "border-box";
+      styles["background-clip"] = "border-box";
+      fg = title ? ink : parent?.fg || ink;
     } else if (button || tag) {
-      styles.background = accent;
-      fg = onAccent;
+      styles.background =
+        deslop && tag
+          ? mix(accent, paper, 0.86)
+          : accent;
+      fg =
+        deslop && tag
+          ? contrast(accent, mix(accent, paper, 0.86)) >= 4.5
+            ? accent
+            : ink
+          : onAccent;
+    } else if (nestedCard) {
+      styles.background = "transparent";
+      styles["background-image"] = "none";
+      fg = ink;
     } else if (
       field ||
       card ||
       nav ||
       el.matches("table,td,th,tr,thead,tbody")
     ) {
-      styles.background = el.matches("th") ? paper : face;
+      styles.background =
+        state.archetype === "swiss" && card && !el.querySelector("input,form")
+          ? paper
+          : el.matches("th")
+            ? paper
+            : face;
+      if (deslop) styles["background-image"] = "none";
       fg = ink;
     } else if (
       el.matches(".bars i") ||
@@ -218,7 +410,11 @@ export function paintTheme(doc, groups, state, css, attempt, sheet) {
       (el.textContent.trim() ||
         el.matches("main,section,aside,header,footer,form,div"))
     ) {
-      styles.background = face;
+      styles.background =
+        deslop && el.matches("header,section,main") && !cardSurfaces.has(el)
+          ? paper
+          : face;
+      if (deslop) styles["background-image"] = "none";
       fg = ink;
     }
     if (
@@ -235,24 +431,123 @@ export function paintTheme(doc, groups, state, css, attempt, sheet) {
       styles["-webkit-text-fill-color"] = "currentColor";
       if (view.getComputedStyle(el).opacity !== "0") styles.opacity = "1";
     }
-    if (button || tag || card || field || nav || el.matches("table")) {
+    if (nestedCard) {
+      styles["box-shadow"] = "none";
+      styles["border-radius"] = "0px";
+      shapes.set(el, {
+        "box-sizing": "border-box",
+        border: "0",
+        "border-top": "1px solid " + edge,
+        "padding-top": "10px",
+        "padding-bottom": "4px",
+        "padding-inline": "0px",
+        "margin-top": "10px",
+        "line-height": "1.5",
+      });
+    } else if (button || tag || card || field || nav || el.matches("table") || (unbox && cardSurfaces.has(el))) {
       styles["box-shadow"] =
-        (field && family !== "brutal") || (tag && family !== "brutal")
+        (field && family !== "brutal") ||
+        (tag && family !== "brutal") ||
+        (deslop && family !== "brutal" && state.archetype !== "calm")
           ? "none"
           : shadow;
+      const effRadius = state.radius != null ? state.radius : radius;
       styles["border-radius"] =
-        (card || nav ? radius : Math.min(radius, 10)) + "px";
+        (card || nav || cardSurfaces.has(el) ? effRadius : Math.min(effRadius, 8)) + "px";
       styles["border-color"] = edge;
       if (!el.matches("option"))
-        shapes.set(el, {
-          "box-sizing": "border-box",
-          border: line + "px solid " + edge,
-        });
+        shapes.set(
+          el,
+          state.archetype === "swiss" && (card || cardSurfaces.has(el))
+            ? {
+                "box-sizing": "border-box",
+                border: "0",
+                "border-top": "1px solid " + edge,
+              }
+            : {
+                "box-sizing": "border-box",
+                border: line + "px solid " + edge,
+              },
+        );
+    } else if (deslop && isUnlocked) {
+      styles["box-shadow"] = "none";
     }
-    if (el.matches("th,td"))
-      shapes.set(el, { "border-bottom": "1px solid " + edge });
+    if (el.matches("th,td")) {
+      const cellRule = { "border-bottom": "1px solid " + edge };
+      if (deslop && isUnlocked && !state.density) {
+        cellRule.padding =
+          state.archetype === "editorial"
+            ? "13px 16px"
+            : state.archetype === "swiss"
+              ? "10px 14px"
+              : "6px 10px";
+      }
+      shapes.set(el, cellRule);
+    }
+    if (
+      deslop &&
+      isUnlocked &&
+      !state.density &&
+      state.archetype &&
+      !nestedCard
+    ) {
+      const archDensity =
+        state.archetype === "editorial"
+          ? "airy"
+          : state.archetype === "swiss"
+            ? "balanced"
+            : "compact";
+      if (card || cardSurfaces.has(el)) {
+        const prev = shapes.get(el) || {};
+        shapes.set(el, {
+          ...prev,
+          padding:
+            archDensity === "airy"
+              ? "24px"
+              : archDensity === "balanced"
+                ? "18px 16px"
+                : "12px 14px",
+        });
+      } else if (
+        archDensity === "compact" &&
+        el.matches("main,section,header") &&
+        doc.body.querySelector("table,form")
+      ) {
+        shapes.set(el, {
+          ...(shapes.get(el) || {}),
+          "padding-top": "12px",
+          "padding-bottom": "12px",
+          "margin-top": "0px",
+          "margin-bottom": "8px",
+        });
+      } else if (
+        archDensity === "compact" &&
+        title &&
+        doc.body.querySelector("table,form")
+      ) {
+        shapes.set(el, {
+          ...(shapes.get(el) || {}),
+          "margin-top": "4px",
+          "margin-bottom": "8px",
+        });
+      }
+    }
+    if (
+      deslop &&
+      el.matches("table,th,td,.stat,[class*=metric],[class*=kpi],[class*=price]")
+    )
+      styles["font-variant-numeric"] = "tabular-nums";
     if (el === doc.body || button || field || title || role === "正文")
-      type.set(el, { "font-family": title ? heading : body });
+      type.set(el, {
+        "font-family": title ? heading : body,
+        ...(deslop && title
+          ? {
+              "letter-spacing":
+                state.archetype === "editorial" ? "-0.018em" : "-0.028em",
+              "line-height": el.matches("h1") ? "1.1" : "1.2",
+            }
+          : {}),
+      });
     if (host === el.parentElement) {
       const shell = host.shadowRoot.lastElementChild;
       colors.set(shell, styles);
@@ -300,6 +595,14 @@ export function paintTheme(doc, groups, state, css, attempt, sheet) {
       } else css(el, style);
     }
     if (rules) sheet.append(rules);
+  }
+  if (state.tintOnly && state.intent?.reference && !state.intent.vibe) {
+    for (const style of colors.values()) {
+      delete style["border-radius"];
+      delete style["box-shadow"];
+    }
+    paint(colors);
+    return;
   }
   paint(colors);
   sheet.append(

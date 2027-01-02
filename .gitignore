@@ -18,3 +18,8 @@ tmp/
 *.tgz
 .DS_Store
 .env*
+
+.rollui/
+
+pelican-bike.html
+发布素材/

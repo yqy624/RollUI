@@ -1,14 +1,31 @@
+import { applyEdits } from "./local-edit.js";
+import { applyDetails } from "./intent.js";
 import { fonts } from "./theme.js";
 import galaxy from "./galaxy.json";
 import { transplant, fullControl } from "./transplant.js";
 import { paintTheme } from "./theme.js";
 import { guard } from "./geometry.js";
+import { isFxStyle } from "./material-traits.js";
 export const unchanged = new WeakSet();
 export const degraded = new WeakMap();
 import { variant, palette, colors, simpleLayout, slots } from "./engine.js";
 import license from "./assets.txt";
 import { assetFor, skin, tailwind, license as meraki } from "./library.js";
 export const notices = license + "\n" + meraki;
+const cleanGalaxyIds = galaxy
+  .map((g, i) =>
+    !isFxStyle(g.css, "按钮") && !(parseFloat(g.css["border-radius"]) > 16)
+      ? i
+      : -1,
+  )
+  .filter((i) => i >= 0);
+export const restrainMaterials = (state) =>
+  !state?.allowFx &&
+  !!(
+    state?.deslop ||
+    state?.archetype ||
+    ["minimal", "editorial", "dark", "glass", "nature"].includes(state?.vibe)
+  );
 const layouts = ["工具栏", "卡片布局", "首屏", "分栏", "标题区", "操作区"];
 export const layoutRole = (role) => layouts.includes(role);
 export const canUse = (mode, role) =>
@@ -76,7 +93,8 @@ export function createPlan(groups, pool, state) {
   }
   return order.map((i) => {
     const g = groups[i],
-      key = g.role + (state.single ? i : "");
+      key = g.role + (state.single ? i : ""),
+      restrain = restrainMaterials(state);
     if (!options.has(key)) {
       // Keep a mix of Galaxy and utility sources when cards and buttons coexist.
       const paired = { 按钮: "卡片", 卡片: "按钮" }[g.role];
@@ -84,12 +102,21 @@ export function createPlan(groups, pool, state) {
         !state.single && paired && tailwind(options.get(paired)?.source);
       options.set(key, {
         id: draw(key, sizes[g.role] || 6),
-        asset: g.role === "按钮" ? draw("galaxy", galaxy.length) : 0,
-        source: assetFor(g.role, galaxyOnly),
+        asset:
+          g.role === "按钮"
+            ? restrain && cleanGalaxyIds.length
+              ? cleanGalaxyIds[draw("galaxyClean", cleanGalaxyIds.length)]
+              : draw("galaxy", galaxy.length)
+            : 0,
+        source: assetFor(g.role, galaxyOnly, !restrain),
       });
     }
     const { id, asset } = options.get(key);
-    const num = random(6);
+    const chosenId =
+      state.deslop && layoutRole(g.role) && state.deslopVariant != null
+        ? state.deslopVariant
+        : id;
+    const num = restrain ? [0, 1, 2, 4][random(4)] : random(6);
     const prev = state.values[i];
     const prior =
       mode === "visual"
@@ -101,7 +128,7 @@ export function createPlan(groups, pool, state) {
       i,
       buildStyle(g, {
         mode,
-        id,
+        id: chosenId,
         asset,
         pal,
         num,
@@ -130,6 +157,7 @@ export function mount(groups, values, stagePalette, state) {
   freeze.textContent = "*{transition:none!important}";
   doc.head.append(freeze);
   undo.get(doc)?.();
+  const targets = state?.edits?.length ? doc.body.querySelectorAll("*") : null;
   const reverse = [],
     rules = [],
     saved = new Set();
@@ -141,7 +169,7 @@ export function mount(groups, values, stagePalette, state) {
   function remember(el) {
     if (saved.has(el)) return;
     saved.add(el);
-    const attrs = ["style", "data-rui", "data-rui-part"].map((k) => [
+    const attrs = ["style", "data-rui", "data-rui-part", "data-rui-layout"].map((k) => [
       k,
       el.getAttribute(k),
     ]);
@@ -149,6 +177,20 @@ export function mount(groups, values, stagePalette, state) {
       for (const [k, v] of attrs)
         v === null ? el.removeAttribute(k) : el.setAttribute(k, v);
     });
+  }
+  const savedTexts = new Set();
+  function rememberText(node, replaceChildren = false) {
+    if (savedTexts.has(node)) return;
+    savedTexts.add(node);
+    if (replaceChildren) {
+      const oldKids = [...node.childNodes].map((c) => c.cloneNode(true));
+      reverse.push(() => node.replaceChildren(...oldKids));
+    } else {
+      const orig = node.data;
+      reverse.push(() => {
+        node.data = orig;
+      });
+    }
   }
   function css(el, styles) {
     remember(el);
@@ -290,7 +332,7 @@ export function mount(groups, values, stagePalette, state) {
         );
       const side = canRail && n < 2;
       const bottom = canRail && n === 2;
-      const bar = wrap(el, "div", "nav-items", [...el.childNodes], {
+      wrap(el, "div", "nav-items", [...el.childNodes], {
         ...frame,
         width: "100%",
         "justify-content":
@@ -319,7 +361,13 @@ export function mount(groups, values, stagePalette, state) {
         q +
           " > div > * {max-width:100%!important;min-width:0!important;overflow-wrap:anywhere}" +
           q +
-          " ul{flex-wrap:wrap!important}",
+          " ul," +
+          q +
+          " > div > :is(div,span):has(> :nth-child(2)){flex-wrap:wrap!important}" +
+          q +
+          " a," +
+          q +
+          " > div > :is(ul,ol,div,span) > :is(a,span,li){white-space:nowrap!important;word-break:keep-all!important}",
       );
       if (side || bottom) {
         const siblings = [...root.childNodes].filter((c) => c !== branch);
@@ -354,64 +402,74 @@ export function mount(groups, values, stagePalette, state) {
               q +
               " > div," +
               q +
-              " ul{flex-direction:column!important;align-items:stretch!important;gap:30px!important}" +
+              " ul{flex-direction:column!important;align-items:stretch!important;gap:22px!important}" +
               q +
-              " > div > span{white-space:pre-line!important;line-height:1.35!important}" +
+              " > div > :is(ul,ol,div,span,nav):has(> :nth-child(2)){display:flex!important;flex-direction:column!important;align-items:flex-start!important;gap:10px!important}" +
+              q +
+              " a," +
+              q +
+              " > div > :is(ul,ol,div,span,nav) > :is(a,span,li){white-space:nowrap!important;overflow-wrap:normal!important;word-break:keep-all!important;max-width:100%!important;overflow:hidden!important;text-overflow:ellipsis!important}" +
+              q +
+              " > div > span:not(:has(> *)){white-space:pre-line!important;line-height:1.35!important}" +
               host +
               ' > [data-rui-part="content"]{grid-row:1;grid-column:' +
               (n ? 1 : 2) +
               "}",
           );
         }
-      } else if (n % 3 === 1 && bar.children.length > 1)
-        css(bar.lastElementChild, { order: "-1" });
+      }
       return;
     }
     if (role === "操作区") {
+      const current = doc.defaultView.getComputedStyle(el);
+      if (current.display.endsWith("grid") || current.flexDirection.startsWith("column")) return;
       css(el, {
-        ...frame,
-        "justify-content": [
-          "start",
-          "center",
-          "end",
-          "space-between",
-          "space-evenly",
-          "center",
-        ][n],
-        "flex-direction": n === 5 ? "column" : "row",
+        display: "flex", "align-items": "center", "flex-wrap": "wrap",
+        gap: [6,8,10,12,14,16][n]+"px",
+        "justify-content": ["start","center","end","space-between","space-evenly","start"][n],
       });
-      if (n === 3 || n === 4) rules.push(q + " > * {flex:1 1 100px!important}");
-      if (n === 1 || n === 4)
-        rules.push(q + " > :first-child {order:1!important}");
       return;
     }
     if (role === "标题区") {
       const heading = el.querySelector(":scope > h1");
       const others = [...el.childNodes].filter((x) => x !== heading);
       const copy = wrap(el, "div", "hero-copy", others, { "min-width": "0" });
+      const deslopHero = !!(state?.deslop && state?.variance !== "style");
+      const splitHero =
+        deslopHero
+          ? state?.variance === "editorial" || state?.archetype === "editorial" || n % 2 === 1
+          : [3, 4, 5].includes(n);
       css(el, {
         display: "grid",
-        gap: "22px",
-        "align-items": "center",
-        "text-align": ["left", "center", "right", "left", "left", "center"][n],
-        padding: "clamp(18px,4vw,68px)",
+        gap: state?.density === "compact" ? "14px" : "22px",
+        "align-items": deslopHero ? "start" : "center",
+        "justify-items": deslopHero ? "start" : "stretch",
+        "text-align": deslopHero
+          ? "left"
+          : ["left", "center", "right", "left", "left", "center"][n],
+        padding:
+          state?.density === "compact"
+            ? "16px 20px"
+            : deslopHero
+              ? "clamp(16px,3vw,42px)"
+              : "clamp(18px,4vw,68px)",
         "box-sizing": "border-box",
         height: "auto",
       });
-      if ([3, 4, 5].includes(n))
+      if (splitHero)
         wide(
           q +
             "{grid-template-columns:" +
-            (n === 4 ? "1fr 1.45fr" : "1.4fr 1fr") +
+            (!deslopHero && n === 4 ? "1fr 1.45fr" : "1.4fr 1fr") +
             "!important}",
         );
-      css(copy, { order: n === 4 ? "-1" : "1" });
-      if (n === 5)
-        css(copy, { "border-left": "2px solid currentColor", padding: "20px" });
+      css(copy, { order: !deslopHero && n === 4 ? "-1" : "1" });
+      if (n === 5 || (deslopHero && state?.archetype === "editorial"))
+        css(copy, { "border-left": "2px solid " + edge, "padding-left": "18px" });
       rules.push(
         q +
           " > h1{margin:0!important;font-size:" +
-          (heading.textContent.trim().length > 20 ? "2rem" : "3rem") +
+          (heading.textContent.trim().length > 20 ? "2rem" : state?.density === "compact" ? "2.15rem" : "2.75rem") +
           "!important;overflow-wrap:anywhere!important}",
       );
       small(q + "{grid-template-columns:1fr!important}");
@@ -512,9 +570,9 @@ export function mount(groups, values, stagePalette, state) {
       return;
     }
     if (role === "卡片布局" || role === "首屏") {
-      const children = [...el.children],
-        len = children.length;
+      
       const grid = role === "卡片布局";
+      const wasGrid = grid && doc.defaultView.getComputedStyle(el).display.endsWith("grid");
       css(el, {
         display: "grid",
 
@@ -525,55 +583,99 @@ export function mount(groups, values, stagePalette, state) {
       });
       let cols;
       if (grid) {
-        cols = [
-          "repeat(" + Math.min(6, len) + ",minmax(0,1fr))",
-          "1.45fr 1fr",
-          "1fr 1.55fr",
-          "1fr 1fr",
-          "1fr 1fr",
-          "1fr",
-          "1.6fr 1fr 1fr",
-          "1fr 1fr 1.65fr",
-        ][n];
-        if (len === 2)
-          cols = [
-            "1fr 1fr",
-            "1.6fr 1fr",
-            "1fr 1.6fr",
-            "1fr",
-            "1fr",
-            "1fr",
-            "1.2fr 1fr",
-            "1fr 1.2fr",
-          ][n];
-        if (len >= 3 && [1, 2].includes(n))
+        const kids = slots(el);
+        const deslopGrid = !!(
+          state?.deslop &&
+          state?.variance !== "style" &&
+          kids.length >= 3 &&
+          !el.querySelector("input,select,textarea,form,table")
+        );
+        if (deslopGrid) {
+          const layoutKind =
+            state?.archetype === "swiss"
+              ? "hairline"
+              : state?.variance === "editorial" || state?.archetype === "editorial"
+                ? "bento"
+                : state?.archetype
+                  ? "asymmetric"
+                  : ["asymmetric", "bento", "hairline"][n % 3];
+          el.dataset.ruiLayout = layoutKind;
+          rules.push(
+            q +
+              " > *{min-width:0!important;box-sizing:border-box!important;overflow-wrap:anywhere!important;text-align:left!important}" +
+              q +
+              " > * :is(.inner,footer,[class*='meta']){line-height:1.5!important;height:auto!important}" +
+              q +
+              " > * :is(footer,[class*='meta'],[class*='flex']){flex-wrap:wrap!important;row-gap:4px!important;line-height:1.45!important;height:auto!important}" +
+              q +
+              " > * .inner > :is(strong,p){display:block!important;line-height:1.5!important;margin:4px 0 0!important}",
+          );
+          if (layoutKind === "hairline") {
+            css(el, {
+              gap: "0px",
+              "border-top": "1px solid " + edge,
+              "border-bottom": "1px solid " + edge,
+            });
+            wide(
+              q +
+                "{grid-template-columns:repeat(" +
+                Math.min(3, kids.length) +
+                ",minmax(0,1fr))!important}" +
+                q +
+                " > *{border:0!important;border-radius:0!important;box-shadow:none!important;padding:18px 20px!important}" +
+                q +
+                " > * + *{border-left:1px solid " +
+                edge +
+                "!important}",
+            );
+            small(
+              q +
+                "{grid-template-columns:minmax(0,1fr)!important}" +
+                q +
+                " > *{border:0!important;border-radius:0!important;box-shadow:none!important;padding:16px 12px!important}" +
+                q +
+                " > * + *{border-top:1px solid " +
+                edge +
+                "!important}",
+            );
+            return;
+          }
+          if (layoutKind === "bento" && kids.length === 3) {
+            css(el, { gap: state?.density === "compact" ? "10px" : "16px" });
+            wide(
+              q +
+                "{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr)!important;align-items:stretch!important}" +
+                q +
+                " > :first-child{grid-row:span 2!important}",
+            );
+            small(
+              q +
+                "{grid-template-columns:minmax(0,1fr)!important}" +
+                q +
+                " > *{grid-row:auto!important;grid-column:auto!important}",
+            );
+            return;
+          }
+          // asymmetric primary + supporting columns
+          css(el, { gap: state?.density === "compact" ? "10px" : "14px" });
           wide(
             q +
-              " > :" +
-              (n === 1 ? "first" : "last") +
-              "-child{grid-row:1 / span 2!important;grid-column:" +
-              (n === 1 ? 1 : 2) +
-              "!important;align-content:center!important}",
+              "{grid-template-columns:minmax(0,1.55fr) repeat(" +
+              (Math.min(3, kids.length) - 1) +
+              ",minmax(0,1fr))!important}",
           );
-        if (len >= 3 && n === 4)
-          wide(
-            q +
-              " > :" +
-              (n === 3 ? "first" : "last") +
-              "-child{grid-column:1 / -1!important}",
-          );
-        if (n === 5)
-          wide(
-            q +
-              " > * {min-height:0!important;display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:space-between!important;flex-wrap:wrap!important}",
-          );
-        if (n === 7 || n === 6)
-          wide(
-            q +
-              " > :" +
-              (n === 6 ? "first" : "last") +
-              "-child{margin-top:32px!important}",
-          );
+          small(q + "{grid-template-columns:minmax(0,1fr)!important}");
+          return;
+        }
+        const natural = doc.defaultView.getComputedStyle(el).gridTemplateColumns;
+        // Keep author-defined responsive tracks. Only synthesize tracks for
+        // legacy block/flex lists. Never promote an arbitrary sibling.
+        css(el, { "grid-auto-rows": "1fr", gap: (10 + 2*n)+"px" });
+        if (!natural || natural === "none" || !wasGrid)
+          css(el, {"grid-template-columns":
+            "repeat(auto-fit,minmax(min(100%, "+[218,240,260,284,304,324,344,364][n]+"px),1fr))"});
+        rules.push(q+" > *{min-width:0!important;box-sizing:border-box!important;overflow-wrap:anywhere!important}");
+        return;
       } else {
         cols = [
           "1.15fr 1fr",
@@ -624,7 +726,7 @@ export function mount(groups, values, stagePalette, state) {
           );
       }
       el.style.removeProperty("gap");
-      wide(q + "{gap:" + (grid ? 18 : 28) + "px!important}");
+      wide(q + "{gap:28px!important}");
       el.style.removeProperty("grid-template-columns");
       wide(q + "{grid-template-columns:" + cols + "!important}");
       small(
@@ -645,6 +747,11 @@ export function mount(groups, values, stagePalette, state) {
     }
     css(el, { ...v.css, ...skin(v.source) });
     if (role === "按钮" || role === "标签" || role === "链接") {
+      if (role === "按钮" && el.parentElement.children.length>1 &&
+        [...el.parentElement.children].every(c=>c.matches("button,a,.btn,[role=button]"))) {
+        css(el,{"box-sizing":"border-box","max-width":"100%","white-space":"nowrap"});
+        return;
+      }
       if (el.matches("input,textarea,select") || !parts.length) return;
       const tag = role === "标签",
         link = role === "链接";
@@ -740,6 +847,25 @@ export function mount(groups, values, stagePalette, state) {
       return;
     }
     if (role === "卡片" && parts.length) {
+      // Don't reparent the header, body or actions inside a collection or nested sub-card.
+      const isNestedSubCard = !!el.parentElement?.closest(
+        "article,li,.card,.feature,.tile,[class*=-card]",
+      );
+      if (
+        isNestedSubCard ||
+        state?.deslop ||
+        (el.parentElement.children.length > 1 &&
+          (el.matches("article,li,.card,[class*=-card]") ||
+            el.parentElement.matches(".grid,[class*=grid]")))
+      ) {
+        css(el, {
+          "box-sizing": "border-box",
+          "min-width": "0",
+          "overflow-wrap": "anywhere",
+          ...(isNestedSubCard ? { "line-height": "1.5" } : {}),
+        });
+        return;
+      }
       const header = parts[0];
       const simple =
         !el.querySelector(
@@ -891,46 +1017,86 @@ export function mount(groups, values, stagePalette, state) {
         );
     }
     if (role === "表格") {
-      const box = wrap(el.parentElement, "div", "table-scroll", [el], {
+      wrap(el.parentElement, "div", "table-scroll", [el], {
         overflow: "auto",
         "max-width": "100%",
       });
+      const denseTable = !!(state?.deslop || state?.density === "compact");
       css(el, {
         width: "100%",
-        "border-collapse": n % 2 ? "separate" : "collapse",
-        "border-spacing": n % 2 ? "0 8px" : "0",
+        "border-collapse": denseTable ? "collapse" : n % 2 ? "separate" : "collapse",
+        "border-spacing": denseTable ? "0" : n % 2 ? "0 8px" : "0",
+        ...(denseTable ? { "font-variant-numeric": "tabular-nums" } : {}),
       });
       rules.push(
-        q +
-          " :is(th,td){padding:" +
-          (8 + 2 * n) +
-          "px!important;text-align:" +
-          ["left", "center", "left", "right", "left", "center"][n] +
-          "!important}" +
-          q +
-          " th{background:" +
-          ink +
-          "!important;color:white!important}" +
-          q +
-          " td{background:white!important;color:" +
-          ink +
-          "!important}" +
-          q +
-          " " +
-          (n % 2 ? "td:first-child" : "tr:nth-child(even) td") +
-          "{background:" +
-          paper +
-          "!important}",
+        denseTable
+          ? q +
+              " :is(th,td){padding:" +
+              (state?.density === "airy" ? "11px 14px" : "8px 12px") +
+              "!important;text-align:left!important;font-variant-numeric:tabular-nums!important}" +
+              q +
+              " th{background:" +
+              paper +
+              "!important;color:" +
+              ink +
+              "!important;font-weight:600!important;border-bottom:1px solid " +
+              edge +
+              "!important}" +
+              q +
+              " td{background:" +
+              white +
+              "!important;color:" +
+              ink +
+              "!important;border-bottom:1px solid " +
+              edge +
+              "!important}"
+          : q +
+              " :is(th,td){padding:" +
+              (8 + 2 * n) +
+              "px!important;text-align:" +
+              ["left", "center", "left", "right", "left", "center"][n] +
+              "!important}" +
+              q +
+              " th{background:" +
+              ink +
+              "!important;color:white!important}" +
+              q +
+              " td{background:white!important;color:" +
+              ink +
+              "!important}" +
+              q +
+              " " +
+              (n % 2 ? "td:first-child" : "tr:nth-child(even) td") +
+              "{background:" +
+              paper +
+              "!important}",
       );
     }
-    if (role === "输入框")
+    if (role === "输入框") {
+      const cleanField = !!(state?.deslop || state?.archetype);
       css(el, {
         "box-sizing": "border-box",
         "max-width": "100%",
-        padding: "12px 16px",
-        border: n % 2 ? "1px solid " + edge : "none",
-        "border-bottom": "2px solid " + accent,
+        padding: cleanField
+          ? state?.density === "compact"
+            ? "7px 11px"
+            : "9px 12px"
+          : ["10px 12px","12px 16px","8px 10px","12px 12px","9px 14px","11px 12px"][n],
+        border: cleanField || n % 2 ? "1px solid " + edge : "none",
+        ...(cleanField ? {} : { "border-bottom": "2px solid " + accent }),
       });
+      if (cleanField)
+        rules.push(
+          q +
+            ":focus," +
+            q +
+            ":focus-visible{outline:2px solid " +
+            accent +
+            "!important;outline-offset:1px!important;border-color:" +
+            accent +
+            "!important}",
+        );
+    }
   }
   doc.head.append(sheet);
   const check =
@@ -939,8 +1105,16 @@ export function mount(groups, values, stagePalette, state) {
   // A lock before the first draw protects the original colors, including
   // gradients which cannot be represented by a five-color swatch.
   const originalPaint = new Map();
-  if (state?.paletteLocked && !stagePalette && values.some(Boolean)) {
+  if (
+    (state?.paletteLocked ||
+      state?.intent?.avoid.includes("colors") ||
+      (state?.intent && state.intent.target !== "all")) &&
+    !stagePalette &&
+    values.some(Boolean)
+  ) {
+    const scoped=state.intent && state.intent.target!=="all" ? new Set(groups.flatMap((g,i)=>values[i]?g.nodes.flatMap(el=>[el,...el.querySelectorAll("*")]):[])) : null;
     for (const el of [doc.body, ...doc.body.querySelectorAll("*")]) {
+      if(scoped&&!scoped.has(el))continue;
       if (el.namespaceURI !== doc.body.namespaceURI) continue;
       const st = doc.defaultView.getComputedStyle(el);
       originalPaint.set(
@@ -1011,7 +1185,7 @@ export function mount(groups, values, stagePalette, state) {
     saved.clear();
     for (const [el, paint] of originalPaint) css(el, paint);
   }
-  const modern = state?.vibe && stagePalette;
+  const modern = (state?.vibe || state?.deslop || state?.archetype) && stagePalette;
   if (modern) {
     saved.clear();
     paintTheme(
@@ -1034,6 +1208,7 @@ export function mount(groups, values, stagePalette, state) {
         return true;
       },
       sheet,
+      rememberText,
     );
   }
   const darkStages = new Set();
@@ -1058,12 +1233,13 @@ export function mount(groups, values, stagePalette, state) {
           st.backgroundColor === "rgba(0, 0, 0, 0)")
       )
         continue;
-      const dark = gradient || st.color === "rgb(255, 255, 255)";
-      if (dark) darkStages.add(stage);
+      const dark = (gradient && !state?.deslop) || st.color === "rgb(255, 255, 255)";
+      if (dark && !state?.deslop) darkStages.add(stage);
       css(stage, {
-        background: dark
-          ? "linear-gradient(125deg," + ink + "," + accent + ")"
-          : paper,
+        background:
+          dark && !state?.deslop
+            ? "linear-gradient(125deg," + ink + "," + accent + ")"
+            : paper,
       });
     }
   }
@@ -1085,8 +1261,16 @@ export function mount(groups, values, stagePalette, state) {
       vars["--rui-space"] = space + "px";
     }
     css(doc.documentElement, vars);
+    // Do not overwrite user-locked subtrees or flush Swiss hairline grids when tuning.
+    const lockedNodes = new Set();
+    for (const i of state.locks || [])
+      for (const n of groups[i]?.nodes || []) {
+        lockedNodes.add(n);
+        for (const sub of n.querySelectorAll("*")) lockedNodes.add(sub);
+      }
     function tune(root) {
       for (const el of root.querySelectorAll("*")) {
+        if (lockedNodes.has(el)) continue;
         if (el.shadowRoot) tune(el.shadowRoot);
         if (
           el.namespaceURI !== doc.body.namespaceURI ||
@@ -1103,7 +1287,10 @@ export function mount(groups, values, stagePalette, state) {
         )
           rules["border-radius"] = "var(--rui-radius)";
         if (space) {
-          if (el.matches("main,form,section,article,nav,div,ul,header,footer"))
+          if (
+            el.matches("main,form,section,article,nav,div,ul,header,footer") &&
+            el.dataset.ruiLayout !== "hairline"
+          )
             rules.gap = "var(--rui-space)";
           if (el.matches("article,.card,button,td,th"))
             rules["padding-block"] = "calc(var(--rui-space) * .65)";
@@ -1114,6 +1301,18 @@ export function mount(groups, values, stagePalette, state) {
     if (font) css(doc.body, { "font-family": "var(--rui-font)" });
     tune(doc.body);
   }
+  if (state?.intent) {
+    saved.clear();
+    const at = reverse.length,
+      problem = guard(doc);
+    applyDetails(groups, state, css);
+    if (problem()) {
+      while (reverse.length > at) reverse.pop()();
+      for (const g of groups)
+        for (const n of g.nodes) degraded.set(n, "intent-geometry");
+    }
+  }
+  if (targets) reverse.push(applyEdits(doc, targets, state.edits));
   freeze.remove();
   if (modern || originalPaint.size) return;
   // Only correct opaque foregrounds over known solid card backgrounds.

@@ -4,7 +4,7 @@ const run = (flag) =>
   execFileSync(process.execPath, ["bin/rollui.cjs", flag], {
     encoding: "utf8",
   }).trim();
-assert.equal(run("--version"), "1.0.0");
+assert.equal(run("--version"), "2.4.1");
 assert.match(run("--help"), /用法/);
 const child = spawn(process.execPath, [
   "bin/rollui.cjs",

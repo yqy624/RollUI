@@ -1,9 +1,12 @@
 {
   "name": "rollui-cli",
-  "description": "Zero-token offline UI & layout remixer for React, Vue, and HTML folders — roll 2x2 variations across 36 palettes & 4,624 MIT components, export TSX, Vue, DESIGN.md & Tailwind tokens.",
+  "description": "Zero-token offline Anti-AI-Slop frontend scalpel & AI coding guardrails workbench — audit AI-template clichés, roll 4 human design archetypes across React/Vue/HTML folders, and enforce Cursor .mdc + CLAUDE.md + rollui-cli lint gates.",
   "keywords": [
     "ui",
     "design",
+    "anti-ai-slop",
+    "guardrails",
+    "design-lint",
     "tailwind",
     "react",
     "vue",
@@ -31,18 +34,33 @@
   "type": "module",
   "scripts": {
     "build": "node build.mjs",
+    "test:1.1": "node tests/preferences.mjs && node tests/material-traits.cjs && node tests/feedback.cjs && node tests/recommend.cjs && node tests/profile.cjs && node tests/quad-directed.cjs",
     "test:real": "npm run build && node tests/real-login.cjs",
-    "test": "npm run build && node tests/utilities.mjs && node tests/smoke.cjs && node tests/import.cjs && node tests/local.cjs && node tests/studio.cjs && node tests/layout.cjs && node tests/release.cjs && node tests/wild-html.cjs && node tests/vibes-dark.cjs && node tests/code-import.cjs && node tests/tailwind-library.cjs && node tests/quad-responsive.cjs && node tests/export-v1.cjs && node tests/cli.cjs && node tests/folder-project.cjs"
+    "test:2.3": "node tests/slop-audit.cjs && node tests/deslop-quad.cjs && node tests/ui-workflow.cjs && node tests/guardrails-cli.cjs && node tests/visual-qa.cjs",
+    "test:2.4": "node tests/v24-torture.cjs",
+    "test": "npm run build && node tests/utilities.mjs && node tests/design-ir.mjs && node tests/smoke.cjs && node tests/import.cjs && node tests/local.cjs && node tests/studio.cjs && node tests/layout.cjs && node tests/release.cjs && node tests/wild-html.cjs && node tests/vibes-dark.cjs && node tests/code-import.cjs && node tests/tailwind-library.cjs && node tests/quad-responsive.cjs && node tests/quad-scroll.cjs && node tests/export-v1.cjs && node tests/cli.cjs && node tests/folder-project.cjs && npm run test:1.1 && npm run test:1.5 && npm run test:2.0 && npm run test:2.1 && npm run test:2.2 && npm run test:2.3 && npm run test:2.4",
+    "test:2.2": "node tests/hold.cjs && node tests/pairs.cjs && node tests/pair-cases.cjs && node tests/reference-save.cjs && node tests/parallel.cjs && node tests/model-relay.cjs",
+    "test:2.1": "node tests/local-edit.mjs && node tests/local-panel.cjs && node tests/local-touch.cjs",
+    "test:1.5": "node tests/material-id.mjs && node tests/origin.cjs && node tests/decision.cjs && node tests/package.cjs && node tests/handoff-cli.cjs && node tests/live-review.cjs",
+    "test:2.0": "node tests/acceptance.cjs && node tests/goals.cjs && node tests/briefs.cjs && node tests/intent.cjs && node tests/reference.cjs && node tests/model-provider.mjs && node tests/model-flow.cjs && node tests/evaluation.cjs && node tests/scenarios.cjs && npm run test:design",
+    "test:design": "node tests/blueprint-layout.mjs && node tests/blueprint.cjs && node tests/blueprint-model.cjs && node tests/interactive-grid.cjs",
+    "test:endurance": "node tests/endurance.cjs",
+    "test:model-local": "node tests/model-local.cjs"
   },
   "devDependencies": {
-    "playwright": "^1.66.1",
-    "prettier": "^3.10.3",
     "dompurify": "^3.5.2",
     "esbuild": "^0.28.2",
+    "fflate": "0.8.2",
+    "html-to-image": "1.11.13",
     "lucide": "^0.468.0",
-    "parse5": "^8.1.1"
+    "parse5": "^8.1.1",
+    "playwright": "^1.66.1",
+    "prettier": "^3.10.3",
+    "react": "19.1.1",
+    "react-dom": "19.1.1",
+    "vue": "3.5.13"
   },
-  "version": "1.0.0",
+  "version": "2.4.1",
   "license": "MIT",
   "bin": {
     "rollui-cli": "bin/rollui.cjs",
@@ -54,12 +72,28 @@
   "files": [
     "index.html",
     "bin/rollui.cjs",
+    "bin/lint.cjs",
     "bin/project.cjs",
+    "bin/model-relay.cjs",
+    "bin/handoff.cjs",
+    "bin/review.cjs",
+    "bin/selection.cjs",
+    "src/measure.js",
+    "src/slop-audit.js",
+    "src/copy-deslop.js",
+    "src/guardrails.js",
+    "src/source-patch.js",
     "skills/",
     "DESIGN.md",
     "README.md",
     "README_ZH.md",
+    "TEST_PLAN_2.0.md",
+    "ROADMAP_3.0.md",
     "LICENSE",
-    "THIRD-PARTY.txt"
+    "THIRD-PARTY.txt",
+    "examples/intents",
+    "examples/local-edit",
+    "examples/interaction",
+    "INTERACTION_DESIGN.md"
   ]
 }

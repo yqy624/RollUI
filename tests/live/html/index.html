@@ -1,0 +1,17 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><link rel="stylesheet" href="style.css"></head>
+<body><main>
+<h1>Team</h1>
+<a href="#all">All members</a>
+<section>
+<article><h2>North</h2><button type="button">Open</button></article>
+<article><h2>South</h2><button type="button">Open</button></article>
+</section>
+<form><input aria-label="Name" required><button>Save</button></form>
+<output>Ready</output>
+</main><script>
+const show = text => document.querySelector("output").textContent = text;
+for(const item of document.querySelectorAll("article"))
+  item.querySelector("button").onclick=()=>show(item.querySelector("h2").textContent);
+document.querySelector("form").onsubmit=e=>{e.preventDefault();show("Hello "+e.target.querySelector("input").value)};
+</script></body></html>

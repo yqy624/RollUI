@@ -1,14 +1,19 @@
 const ignored =
-  /^(node_modules|\.git|dist|build|\.next|\.nuxt|\.output|\.venv|venv|target|coverage|__pycache__|\.cache|\.vite)$/i;
+  /^(node_modules|\.rollui|\.git|dist|build|\.next|\.nuxt|\.output|\.venv|venv|target|coverage|__pycache__|\.cache|\.vite)$/i;
 const image = /\.(svg|png|jpe?g|webp|gif)$/i;
 const page = /\.(html?|[jt]sx|vue)$/i;
-const entry = /(^|\/)(main|index|app)\.[jt]sx?$/i;
+const entry = /(^|\/)(main|index|app|_app|layout)\.[jt]sx?$/i;
 function priority(path) {
   if (page.test(path)) return 0;
   if (entry.test(path) || /(^|\/)tailwind\.config\.[cm]?[jt]s$/i.test(path))
     return 1;
   if (/\.css$/i.test(path)) return 2;
   if (image.test(path)) return 3;
+  if (
+    /\.[jt]s$/i.test(path) &&
+    !/\.(?:d\.ts|spec\.[jt]s|test\.[jt]s)$/i.test(path)
+  )
+    return 4;
 }
 async function collect(items) {
   const files = [];
